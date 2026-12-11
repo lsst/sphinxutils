@@ -298,3 +298,44 @@ def test_parallel_redeclarations(
         assert len(redeclarations) == len(docnames)
     else:
         assert len(redeclarations) > len(docnames)
+
+
+def test_cppapi_python_bases(make_app: Callable[..., Sphinx], rootdir: Path, tmp_path: Path) -> None:
+    """Base classes that Doxygen resolves to Python classes get their C++
+    name back, and Python subclasses are left out.
+    """
+    srcdir = tmp_path / "cppapi"
+    shutil.copytree(rootdir / "test-cppapi", srcdir)
+    xml_dir = srcdir / "_doxygen/xml"
+    labeled_box_path = xml_dir / "classlsst_1_1demo_1_1_labeled_box.xml"
+    labeled_box_xml = ElementTree.parse(labeled_box_path)
+    base = labeled_box_xml.find("compounddef/basecompoundref")
+    assert base is not None
+    base.text = "lsst.demo._continue_class.Box"
+    base.set("refid", "classlsst_1_1demo_1_1_py_thing")
+    labeled_box_xml.write(labeled_box_path)
+    box_path = xml_dir / "classlsst_1_1demo_1_1_box.xml"
+    box_xml = ElementTree.parse(box_path)
+    derived = box_xml.find("compounddef/derivedcompoundref")
+    assert derived is not None
+    python_derived = copy.deepcopy(derived)
+    python_derived.text = "lsst.demo.PyThing"
+    python_derived.set("refid", "classlsst_1_1demo_1_1_py_thing")
+    compounddef = box_xml.find("compounddef")
+    assert compounddef is not None
+    compounddef.insert(list(compounddef).index(derived) + 1, python_derived)
+    box_xml.write(box_path)
+
+    (lsst,) = load_cpp_api(xml_dir, root_namespaces=["lsst"], exclude_patterns=EXCLUDE_PATTERNS)
+    labeled_box = next(c for c in lsst.namespaces[0].classes if c.short_name == "LabeledBox")
+    assert labeled_box.bases == [BaseRef("Box")]
+
+    app = make_app("html", srcdir=srcdir)
+    app.build()
+    assert "WARNING" not in app._warning.getvalue(), app._warning.getvalue()
+    outdir = Path(app.outdir) / "cpp-api/lsst/demo"
+    labeled_box_html = BeautifulSoup((outdir / "LabeledBox.html").read_text(), "html.parser")
+    signature = labeled_box_html.select_one("dt#_CPPv4N4lsst4demo10LabeledBoxE")
+    assert signature is not None
+    assert "public Box" in " ".join(signature.get_text(" ").split())
+    assert "PyThing" not in (outdir / "Box.html").read_text()

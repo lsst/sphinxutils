@@ -242,7 +242,11 @@ class _CppApiLoader:
             brief=_plain_text(compounddef.find("briefdescription")),
             header=header if header.endswith(HEADER_SUFFIXES) else "",
             bases=[_base_ref(ref) for ref in compounddef.iterfind("basecompoundref")],
-            derived=[_base_ref(ref) for ref in compounddef.iterfind("derivedcompoundref")],
+            derived=[
+                _base_ref(ref)
+                for ref in compounddef.iterfind("derivedcompoundref")
+                if "." not in (ref.text or "")
+            ],
         )
 
 
@@ -284,7 +288,16 @@ def documented_namespace_members(compounddef: ElementTree.Element) -> list[Eleme
 
 
 def _base_ref(ref: ElementTree.Element) -> BaseRef:
-    return BaseRef(name=ref.text or "", refid=ref.get("refid", ""), prot=ref.get("prot", "public"))
+    """Read a base class or subclass of a C++ class.
+
+    Doxygen sometimes resolves the name of a C++ base class to a Python
+    class with the same name, such as ``lsst.sphgeom._continue_class.Region``.
+    Such references get the unqualified name, and no ID.
+    """
+    name = ref.text or ""
+    if "." in name:
+        return BaseRef(name=name.rpartition(".")[2], prot=ref.get("prot", "public"))
+    return BaseRef(name=name, refid=ref.get("refid", ""), prot=ref.get("prot", "public"))
 
 
 def _signature(memberdef: ElementTree.Element) -> tuple[str, str]:

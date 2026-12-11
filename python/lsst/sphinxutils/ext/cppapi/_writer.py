@@ -123,10 +123,13 @@ def _render_hierarchy(classes: dict[str, Compound], class_docs: dict[str, str]) 
                 render_tree(child, depth + 1, ancestors | {child.refid})
             lines.append("")
 
+    # Classes are roots unless another class lists them as subclasses.
+    # Doxygen doesn't always know the base classes of a class.
+    derived = {ref.refid for cls in classes.values() for ref in cls.derived}
     roots = [
         cls
         for cls in sorted(classes.values(), key=lambda c: c.name.lower())
-        if subclasses(cls) and not any(ref.refid in classes for ref in cls.bases)
+        if subclasses(cls) and cls.refid not in derived
     ]
     for cls in roots:
         render_tree(cls, 0, frozenset({cls.refid}))
