@@ -1,0 +1,28 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.13.2" xml:lang="en-US">
+  <compounddef id="namespacelsst_1_1demo_1_1__private" kind="namespace" language="Python">
+    <compoundname>lsst::demo::_private</compoundname>
+    <sectiondef kind="func">
+      <memberdef kind="function" id="namespacelsst_1_1demo_1_1__private_1a53deebcfe6b27c15344bc9d517792c55" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type></type>
+        <definition>lsst.demo._private.helper</definition>
+        <argsstring>()</argsstring>
+        <name>helper</name>
+        <qualifiedname>lsst::demo._private.helper</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+<para><verbatim>Help.</verbatim> </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="lsst/demo/_private.py" line="1" column="1" bodyfile="lsst/demo/_private.py" bodystart="1" bodyend="3"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+    <location file="lsst/demo/_private.py" line="1" column="1"/>
+  </compounddef>
+</doxygen>

@@ -12,7 +12,7 @@ __all__ = ["run_sphinx"]
 
 def run_sphinx(
     root_dir: str | Path,
-    job_count: int = 1,
+    job_count: int | str = 1,
     warnings_as_errors: bool = False,
     nitpicky: bool = False,
 ) -> int:
@@ -25,7 +25,8 @@ def run_sphinx(
         contains both the root ``index.rst`` file and the ``conf.py``
         configuration file.
     job_count
-        Number of cores to run the Sphinx build with (``-j`` flag)
+        Number of cores to run the Sphinx build with (``-j`` flag), or
+        ``"auto"`` to use all cores.
     warnings_as_errors
         If ``True``, treat Sphinx warnings as errors (``-W`` flag).
     nitpicky
@@ -47,7 +48,8 @@ def run_sphinx(
     src_dir = str(os.path.abspath(root_dir))
 
     argv = [
-        f"-j {job_count}",
+        "-j",
+        str(job_count),
         "-b",
         "html",
         "-d",

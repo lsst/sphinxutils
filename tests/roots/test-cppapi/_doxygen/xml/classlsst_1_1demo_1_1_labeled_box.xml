@@ -1,0 +1,65 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.13.2" xml:lang="en-US">
+  <compounddef id="classlsst_1_1demo_1_1_labeled_box" kind="class" language="C++" prot="public">
+    <compoundname>lsst::demo::LabeledBox</compoundname>
+    <basecompoundref refid="classlsst_1_1demo_1_1_box" prot="public" virt="non-virtual">lsst::demo::Box</basecompoundref>
+    <includes refid="_box_8h" local="no">Box.h</includes>
+    <sectiondef kind="public-func">
+      <memberdef kind="function" id="classlsst_1_1demo_1_1_labeled_box_1a7d11df11dae8fe62d534c7bb1071c46e" prot="public" static="no" const="no" explicit="yes" inline="no" virt="non-virtual">
+        <type></type>
+        <definition>lsst::demo::LabeledBox::LabeledBox</definition>
+        <argsstring>(int width)</argsstring>
+        <name>LabeledBox</name>
+        <qualifiedname>lsst::demo::LabeledBox::LabeledBox</qualifiedname>
+        <param>
+          <type>int</type>
+          <declname>width</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="lsst/demo/Box.h" line="35" column="14"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+<para>A box with a label. </para>
+    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+    <inheritancegraph>
+      <node id="2">
+        <label>lsst::demo::Box</label>
+        <link refid="classlsst_1_1demo_1_1_box"/>
+      </node>
+      <node id="1">
+        <label>lsst::demo::LabeledBox</label>
+        <link refid="classlsst_1_1demo_1_1_labeled_box"/>
+        <childnode refid="2" relation="public-inheritance">
+        </childnode>
+      </node>
+    </inheritancegraph>
+    <collaborationgraph>
+      <node id="2">
+        <label>lsst::demo::Box</label>
+        <link refid="classlsst_1_1demo_1_1_box"/>
+      </node>
+      <node id="1">
+        <label>lsst::demo::LabeledBox</label>
+        <link refid="classlsst_1_1demo_1_1_labeled_box"/>
+        <childnode refid="2" relation="public-inheritance">
+        </childnode>
+      </node>
+    </collaborationgraph>
+    <location file="lsst/demo/Box.h" line="33" column="1" bodyfile="lsst/demo/Box.h" bodystart="33" bodyend="36"/>
+    <listofallmembers>
+      <member refid="classlsst_1_1demo_1_1_box_1aae33faf1d7b560364d0cc306c4033846" prot="public" virt="non-virtual"><scope>lsst::demo::LabeledBox</scope><name>Box</name></member>
+      <member refid="classlsst_1_1demo_1_1_box_1a81036d6a74000baeb6768eaab4061c3f" prot="public" virt="non-virtual"><scope>lsst::demo::LabeledBox</scope><name>getWidth</name></member>
+      <member refid="classlsst_1_1demo_1_1_labeled_box_1a7d11df11dae8fe62d534c7bb1071c46e" prot="public" virt="non-virtual"><scope>lsst::demo::LabeledBox</scope><name>LabeledBox</name></member>
+      <member refid="classlsst_1_1demo_1_1_box_1a7bec94cc3db9a331da3f74708b23dc0d" prot="protected" virt="non-virtual"><scope>lsst::demo::LabeledBox</scope><name>setWidth</name></member>
+      <member refid="classlsst_1_1demo_1_1_box_1a50597f04e0c8c1f26b4d61df8e87e714" prot="public" virt="non-virtual"><scope>lsst::demo::LabeledBox</scope><name>undocumented</name></member>
+    </listofallmembers>
+  </compounddef>
+</doxygen>

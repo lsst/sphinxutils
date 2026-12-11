@@ -1,0 +1,33 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.13.2" xml:lang="en-US">
+  <compounddef id="structlsst_1_1demo_1_1_box_1_1_corner" kind="struct" language="C++" prot="public">
+    <compoundname>lsst::demo::Box::Corner</compoundname>
+    <includes refid="_box_8h" local="no">Box.h</includes>
+    <sectiondef kind="public-attrib">
+      <memberdef kind="variable" id="structlsst_1_1demo_1_1_box_1_1_corner_1ad92f37a1c3780e12d678b77305ef62ed" prot="public" static="no" mutable="no">
+        <type>int</type>
+        <definition>int lsst::demo::Box::Corner::x</definition>
+        <argsstring></argsstring>
+        <name>x</name>
+        <qualifiedname>lsst::demo::Box::Corner::x</qualifiedname>
+        <briefdescription>
+<para>Column. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="lsst/demo/Box.h" line="13" column="13" bodyfile="lsst/demo/Box.h" bodystart="13" bodyend="-1"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+<para>A corner of the box. </para>
+    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+    <location file="lsst/demo/Box.h" line="12" column="5" bodyfile="lsst/demo/Box.h" bodystart="12" bodyend="14"/>
+    <listofallmembers>
+      <member refid="structlsst_1_1demo_1_1_box_1_1_corner_1ad92f37a1c3780e12d678b77305ef62ed" prot="public" virt="non-virtual"><scope>lsst::demo::Box::Corner</scope><name>x</name></member>
+    </listofallmembers>
+  </compounddef>
+</doxygen>

@@ -1,0 +1,41 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.13.2" xml:lang="en-US">
+  <compounddef id="namespacelsst_1_1demo_1_1geom" kind="namespace" language="C++">
+    <compoundname>lsst::demo::geom</compoundname>
+    <sectiondef kind="enum">
+      <memberdef kind="enum" id="namespacelsst_1_1demo_1_1geom_1ab69435e3a6de73c66fa3292865878a7e" prot="public" static="no" strong="yes">
+        <type></type>
+        <name>AngleUnit</name>
+        <qualifiedname>lsst::demo::geom::AngleUnit</qualifiedname>
+        <enumvalue id="namespacelsst_1_1demo_1_1geom_1ab69435e3a6de73c66fa3292865878a7ea017969ba49117264eb077e9f66daacfd" prot="public">
+          <name>radians</name>
+          <briefdescription>
+          </briefdescription>
+          <detaileddescription>
+          </detaileddescription>
+        </enumvalue>
+        <enumvalue id="namespacelsst_1_1demo_1_1geom_1ab69435e3a6de73c66fa3292865878a7ea18daee01fc6e54aacd7f4c2eef60ff4d" prot="public">
+          <name>degrees</name>
+          <briefdescription>
+          </briefdescription>
+          <detaileddescription>
+          </detaileddescription>
+        </enumvalue>
+        <briefdescription>
+<para>Unit of an angle. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="lsst/demo/Box.h" line="73" column="1" bodyfile="lsst/demo/Box.h" bodystart="73" bodyend="73"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+<para>Geometry helpers. </para>
+    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+    <location file="lsst/demo/Box.h" line="70" column="1"/>
+  </compounddef>
+</doxygen>

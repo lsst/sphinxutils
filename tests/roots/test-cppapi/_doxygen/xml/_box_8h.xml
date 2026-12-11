@@ -1,0 +1,21 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.13.2" xml:lang="en-US">
+  <compounddef id="_box_8h" kind="file" language="C++">
+    <compoundname>Box.h</compoundname>
+    <innerclass refid="classlsst_1_1demo_1_1_box" prot="public">lsst::demo::Box</innerclass>
+    <innerclass refid="structlsst_1_1demo_1_1_box_1_1_corner" prot="public">lsst::demo::Box::Corner</innerclass>
+    <innerclass refid="classlsst_1_1demo_1_1_labeled_box" prot="public">lsst::demo::LabeledBox</innerclass>
+    <innerclass refid="classlsst_1_1demo_1_1_point" prot="public">lsst::demo::Point</innerclass>
+    <innerclass refid="classlsst_1_1demo_1_1_point_3_01_t_00_012_01_4" prot="public">lsst::demo::Point&lt; T, 2 &gt;</innerclass>
+    <innerclass refid="classlsst_1_1demo_1_1detail_1_1_hidden" prot="public">lsst::demo::detail::Hidden</innerclass>
+    <innernamespace refid="namespacelsst">lsst</innernamespace>
+    <innernamespace refid="namespacelsst_1_1demo">lsst::demo</innernamespace>
+    <innernamespace refid="namespacelsst_1_1demo_1_1detail">lsst::demo::detail</innernamespace>
+    <innernamespace refid="namespacelsst_1_1demo_1_1geom">lsst::demo::geom</innernamespace>
+    <briefdescription>
+    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+    <location file="lsst/demo/Box.h"/>
+  </compounddef>
+</doxygen>

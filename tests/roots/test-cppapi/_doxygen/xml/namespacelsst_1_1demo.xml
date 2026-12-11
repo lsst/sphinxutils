@@ -1,0 +1,63 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.13.2" xml:lang="en-US">
+  <compounddef id="namespacelsst_1_1demo" kind="namespace" language="C++">
+    <compoundname>lsst::demo</compoundname>
+    <innerclass refid="classlsst_1_1demo_1_1_box" prot="public">lsst::demo::Box</innerclass>
+    <innerclass refid="classlsst_1_1demo_1_1_labeled_box" prot="public">lsst::demo::LabeledBox</innerclass>
+    <innerclass refid="classlsst_1_1demo_1_1_point" prot="public">lsst::demo::Point</innerclass>
+    <innerclass refid="classlsst_1_1demo_1_1_point_3_01_t_00_012_01_4" prot="public">lsst::demo::Point&lt; T, 2 &gt;</innerclass>
+    <innerclass refid="classlsst_1_1demo_1_1_py_thing" prot="public">lsst::demo::PyThing</innerclass>
+    <innernamespace refid="namespacelsst_1_1demo_1_1__private">lsst::demo::_private</innernamespace>
+    <innernamespace refid="namespacelsst_1_1demo_1_1detail">lsst::demo::detail</innernamespace>
+    <innernamespace refid="namespacelsst_1_1demo_1_1geom">lsst::demo::geom</innernamespace>
+    <sectiondef kind="var">
+      <memberdef kind="variable" id="namespacelsst_1_1demo_1aa3a29f4cf7dacbbba81a1ac961650200" prot="public" static="no" mutable="no">
+        <type>str</type>
+        <definition>str lsst::demo::version</definition>
+        <argsstring></argsstring>
+        <name>version</name>
+        <qualifiedname>lsst::demo.version</qualifiedname>
+        <initializer>=  &quot;1.0&quot;</initializer>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="lsst/demo/__init__.py" line="3" column="1" bodyfile="lsst/demo/__init__.py" bodystart="3" bodyend="-1"/>
+      </memberdef>
+    </sectiondef>
+    <sectiondef kind="func">
+      <memberdef kind="function" id="namespacelsst_1_1demo_1a65fbea9a2d1661189b9a0b9e82c724c9" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>int</type>
+        <definition>int lsst::demo::add</definition>
+        <argsstring>(int a, int b)</argsstring>
+        <name>add</name>
+        <qualifiedname>lsst::demo::add</qualifiedname>
+        <param>
+          <type>int</type>
+          <declname>a</declname>
+        </param>
+        <param>
+          <type>int</type>
+          <declname>b</declname>
+        </param>
+        <briefdescription>
+<para>Add two numbers, with <computeroutput>markup</computeroutput> and <emphasis>emphasis</emphasis>. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="lsst/demo/Box.h" line="54" column="5" declfile="lsst/demo/Box.h" declline="54" declcolumn="5"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+<para>Demonstration package. </para>
+    </briefdescription>
+    <detaileddescription>
+<para><verbatim>Python side of the demonstration package.</verbatim> </para>
+    </detaileddescription>
+    <location file="lsst/demo/Box.h" line="6" column="1"/>
+  </compounddef>
+</doxygen>

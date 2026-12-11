@@ -1,0 +1,13 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.13.2" xml:lang="en-US">
+  <compounddef id="dir_5c703558dfa5594cfa145344ec9811a0" kind="dir">
+    <compoundname>lsst/demo</compoundname>
+    <innerfile refid="demo_2____init_____8py">__init__.py</innerfile>
+    <innerfile refid="__private_8py">_private.py</innerfile>
+    <briefdescription>
+    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+    <location file="lsst/demo/"/>
+  </compounddef>
+</doxygen>

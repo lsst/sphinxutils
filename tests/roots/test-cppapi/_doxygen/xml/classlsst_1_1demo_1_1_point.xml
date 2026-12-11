@@ -1,0 +1,43 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.13.2" xml:lang="en-US">
+  <compounddef id="classlsst_1_1demo_1_1_point" kind="class" language="C++" prot="public">
+    <compoundname>lsst::demo::Point</compoundname>
+    <includes refid="_box_8h" local="no">Box.h</includes>
+    <templateparamlist>
+      <param>
+        <type>typename T</type>
+      </param>
+      <param>
+        <type>int</type>
+        <declname>N</declname>
+        <defname>N</defname>
+      </param>
+    </templateparamlist>
+    <sectiondef kind="public-attrib">
+      <memberdef kind="variable" id="classlsst_1_1demo_1_1_point_1a0148bf14ee4f897c40fbdc185bafe9db" prot="public" static="no" mutable="no">
+        <type>T</type>
+        <definition>T lsst::demo::Point&lt; T, N &gt;::x</definition>
+        <argsstring></argsstring>
+        <name>x</name>
+        <qualifiedname>lsst::demo::Point::x</qualifiedname>
+        <briefdescription>
+<para>First coordinate. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="lsst/demo/Box.h" line="42" column="7" bodyfile="lsst/demo/Box.h" bodystart="42" bodyend="-1"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+<para>An N-dimensional point. </para>
+    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+    <location file="lsst/demo/Box.h" line="40" column="1" bodyfile="lsst/demo/Box.h" bodystart="40" bodyend="43"/>
+    <listofallmembers>
+      <member refid="classlsst_1_1demo_1_1_point_1a0148bf14ee4f897c40fbdc185bafe9db" prot="public" virt="non-virtual"><scope>lsst::demo::Point</scope><name>x</name></member>
+    </listofallmembers>
+  </compounddef>
+</doxygen>

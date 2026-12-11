@@ -154,6 +154,13 @@ def help(ctx: click.Context, topic: str | None, **kw: object) -> None:
 )
 @click.option("-W", "--warning-is-error", is_flag=True, help="Treat warnings as errors.")
 @click.option("-n", "--nitpicky", is_flag=True, help="Activate Sphinx's nitpicky mode.")
+@click.option(
+    "-j",
+    "--jobs",
+    default="1",
+    show_default=True,
+    help='Number of parallel Sphinx processes, or "auto" to use all cores.',
+)
 @click.pass_context
 def build(
     ctx: click.Context,
@@ -168,6 +175,7 @@ def build(
     skip_dox: list[str],
     warning_is_error: bool,
     nitpicky: bool,
+    jobs: str,
 ) -> None:
     """Build documentation as HTML.
 
@@ -211,6 +219,7 @@ def build(
         skip_doxygen_packages=skip_dox,
         warning_is_error=warning_is_error,
         nitpicky=nitpicky,
+        job_count=jobs,
     )
     if return_code > 0:
         sys.exit(return_code)
@@ -231,12 +240,14 @@ def clean(ctx: click.Context) -> None:
     - ``modules`` (symlinks to the module doc directories of Stack packages)
     - ``packages`` (symlinks to the package doc directories of Stack packages)
     - ``py-api`` (pages created by automodapi for the Python API reference)
+    - ``cpp-api`` (pages created by lsst.sphinxutils.ext.cppapi for the C++
+      API reference)
     - ``_doxygen`` (the Doxygen build)
     """
     logger = logging.getLogger(__name__)
 
     root_project_dir = discover_conf_py_directory(ctx.obj["root_project_dir"])
-    dirnames = ["py-api", "_build", "modules", "packages", "_doxygen"]
+    dirnames = ["py-api", "cpp-api", "_build", "modules", "packages", "_doxygen"]
     dirnames = [os.path.join(root_project_dir, dirname) for dirname in dirnames]
     for dirname in dirnames:
         if os.path.isdir(dirname):

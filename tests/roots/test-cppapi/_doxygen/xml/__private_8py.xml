@@ -1,0 +1,14 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.13.2" xml:lang="en-US">
+  <compounddef id="__private_8py" kind="file" language="Python">
+    <compoundname>_private.py</compoundname>
+    <innernamespace refid="namespacelsst">lsst</innernamespace>
+    <innernamespace refid="namespacelsst_1_1demo">lsst::demo</innernamespace>
+    <innernamespace refid="namespacelsst_1_1demo_1_1__private">lsst::demo::_private</innernamespace>
+    <briefdescription>
+    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+    <location file="lsst/demo/_private.py"/>
+  </compounddef>
+</doxygen>
