@@ -4,7 +4,11 @@ The extension writes a page for each C++ namespace and class into the
 Sphinx source directory when the build starts. The pages use Breathe
 directives to render the Doxygen XML, so the C++ API is part of the Sphinx
 site: it uses the site's theme and search, and C++ symbols can be referenced
-with roles like ``:cpp:class:``.
+with roles like ``:cpp:class:``. Namespace pages have labels like
+``cpp-api-lsst-afw-table`` for ``:ref:``.
+
+The extension replaces Sphinx's C++ domain with one that fixes how the
+results of parallel builds are merged (see `CppApiDomain`).
 
 Configuration
 -------------
@@ -36,6 +40,7 @@ from sphinx.util.logging import getLogger
 
 from ...version import __version__
 from ._directives import CppApiClassDirective, CppApiNamespaceDirective, CppApiStructDirective
+from ._domain import CppApiDomain
 from ._model import load_cpp_api
 from ._writer import write_cpp_api
 
@@ -104,6 +109,7 @@ def generate_pages(app: Sphinx) -> None:
 def setup(app: Sphinx) -> ExtensionMetadata:
     """Set up the ``lsst.sphinxutils.ext.cppapi`` Sphinx extension."""
     app.setup_extension("breathe")
+    app.add_domain(CppApiDomain, override=True)
 
     app.add_config_value("cppapi_xml_dir", "_doxygen/xml", "env", str)
     app.add_config_value("cppapi_output_dir", "cpp-api", "env", str)

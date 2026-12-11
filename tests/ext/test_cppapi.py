@@ -17,7 +17,9 @@ from xml.etree import ElementTree
 import pytest
 from bs4 import BeautifulSoup
 from sphinx.application import Sphinx
+from sphinx.domains.cpp import CPPDomain
 
+from lsst.sphinxutils.ext.cppapi._domain import CppApiDomain
 from lsst.sphinxutils.ext.cppapi._model import (
     BaseRef,
     Compound,
@@ -261,3 +263,38 @@ def test_cppapi_repeated_members(make_app: Callable[..., Sphinx], rootdir: Path,
     box = BeautifulSoup((Path(app.outdir) / "cpp-api/lsst/demo/Box.html").read_text(), "html.parser")
     ids = [tag["id"] for tag in box.select("dt[id]")]
     assert ids.count("_CPPv4N4lsst4demo3Box3BoxEi") == 1
+
+
+@pytest.mark.parametrize("fixed", [True, False])
+def test_parallel_redeclarations(
+    make_app: Callable[..., Sphinx],
+    rootdir: Path,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    fixed: bool,
+) -> None:
+    """Redeclarations aren't copied when parallel reads are merged, unlike
+    with Sphinx's C++ domain.
+    """
+    srcdir = tmp_path / "cppapi"
+    shutil.copytree(rootdir / "test-cppapi", srcdir)
+    docnames = [f"page{i}" for i in range(60)]
+    for docname in docnames:
+        # The second declaration redeclares the first one.
+        (srcdir / f"{docname}.rst").write_text(
+            f"{docname}\n=====\n\n.. cpp:function:: void {docname}()\n\n.. cpp:function:: void {docname}()\n"
+        )
+    with (srcdir / "index.rst").open("a") as f:
+        f.write("".join(f"   {docname}\n" for docname in docnames))
+
+    if not fixed:
+        monkeypatch.setattr(CppApiDomain, "merge_domaindata", CPPDomain.merge_domaindata)
+    app = make_app("html", srcdir=srcdir, parallel=2)
+    app.build()
+
+    root = app.env.domaindata["cpp"]["root_symbol"]
+    redeclarations = [s for s in root.get_all_symbols() if s.isRedeclaration]
+    if fixed:
+        assert len(redeclarations) == len(docnames)
+    else:
+        assert len(redeclarations) > len(docnames)
