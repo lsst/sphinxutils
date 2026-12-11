@@ -29,6 +29,13 @@ private:
     int _width;
 };
 
+/**
+ * Whether two boxes have the same width.
+ *
+ * @relatesalso Box
+ */
+bool operator==(Box const& a, Box const& b);
+
 /// A box with a label.
 class LabeledBox : public Box {
 public:
@@ -52,6 +59,10 @@ public:
 
 /// Add two numbers, with `markup` and *emphasis*.
 int add(int a, int b);
+
+/// Twice a value.
+template <typename T>
+T twice(T value);
 
 namespace detail {
 

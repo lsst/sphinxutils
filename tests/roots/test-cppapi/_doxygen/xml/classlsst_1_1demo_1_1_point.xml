@@ -27,7 +27,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="lsst/demo/Box.h" line="42" column="7" bodyfile="lsst/demo/Box.h" bodystart="42" bodyend="-1"/>
+        <location file="lsst/demo/Box.h" line="49" column="7" bodyfile="lsst/demo/Box.h" bodystart="49" bodyend="-1"/>
       </memberdef>
     </sectiondef>
     <briefdescription>
@@ -35,7 +35,7 @@
     </briefdescription>
     <detaileddescription>
     </detaileddescription>
-    <location file="lsst/demo/Box.h" line="40" column="1" bodyfile="lsst/demo/Box.h" bodystart="40" bodyend="43"/>
+    <location file="lsst/demo/Box.h" line="47" column="1" bodyfile="lsst/demo/Box.h" bodystart="47" bodyend="50"/>
     <listofallmembers>
       <member refid="classlsst_1_1demo_1_1_point_1a0148bf14ee4f897c40fbdc185bafe9db" prot="public" virt="non-virtual"><scope>lsst::demo::Point</scope><name>x</name></member>
     </listofallmembers>

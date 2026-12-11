@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
-__all__ = ["GENERATED_MARKER", "write_cpp_api"]
+__all__ = ["GENERATED_MARKER", "namespace_label", "write_cpp_api"]
 
+import posixpath
 import re
 from collections.abc import Iterable, Iterator
 from pathlib import Path
@@ -24,6 +25,9 @@ _DIRECTIVES = {
 """Directive for each kind of class page."""
 
 _RST_SPECIAL = re.compile(r"([\\*`|_\[\]])")
+
+_HIERARCHY_PAGE = "hierarchy"
+"""Name of the class hierarchy page."""
 
 
 def write_cpp_api(roots: list[Compound], output_dir: Path, *, intro: str = "") -> list[Path]:
@@ -63,19 +67,70 @@ def write_cpp_api(roots: list[Compound], output_dir: Path, *, intro: str = "") -
     return written
 
 
+def namespace_label(name: str) -> str:
+    """Make the reference label of a namespace's page, such as
+    ``cpp-api-lsst-afw-table`` for ``lsst::afw::table``.
+    """
+    return "-".join(["cpp-api", *split_cpp_name(name)])
+
+
 def _render_pages(roots: list[Compound], intro: str) -> Iterator[tuple[Path, str]]:
-    yield Path("index.rst"), _render_index(roots, intro)
+    # Document names of the class pages, relative to the output directory,
+    # by Doxygen ID
+    class_docs: dict[str, str] = {}
+    for namespace in _walk(roots):
+        for cls, page_name in zip(namespace.classes, _class_page_names(namespace.classes), strict=True):
+            class_docs[cls.refid] = f"{_namespace_dir(namespace)}/{page_name}"
+    classes = {cls.refid: cls for namespace in _walk(roots) for cls in namespace.classes}
+
+    yield Path("index.rst"), _render_index(roots, intro, has_hierarchy=bool(classes))
+    if classes:
+        yield Path(f"{_HIERARCHY_PAGE}.rst"), _render_hierarchy(classes, class_docs)
     for root in roots:
         yield from _render_namespace_tree(root)
 
 
-def _render_index(roots: list[Compound], intro: str) -> str:
+def _render_index(roots: list[Compound], intro: str, *, has_hierarchy: bool) -> str:
     lines = [GENERATED_MARKER, "", *_title("C++ API reference", "#", overline=True)]
     if intro:
         lines.extend([intro, ""])
-    lines.extend(_toctree((r.name, f"{_namespace_dir(r)}/index") for r in roots))
+    toc = [(r.name, f"{_namespace_dir(r)}/index") for r in roots]
+    if has_hierarchy:
+        lines.extend([f"See also the :doc:`class hierarchy <{_HIERARCHY_PAGE}>`.", ""])
+        toc.append(("Class hierarchy", _HIERARCHY_PAGE))
+    lines.extend(_toctree(toc))
     rows = [(f":doc:`{_escape_role(n.name)} <{_namespace_dir(n)}/index>`", n.brief) for n in _walk(roots)]
     lines.extend(_summary_table(rows))
+    return "\n".join(lines)
+
+
+def _render_hierarchy(classes: dict[str, Compound], class_docs: dict[str, str]) -> str:
+    """Render the page with the trees of classes that have subclasses."""
+    lines = [GENERATED_MARKER, "", *_title("Class hierarchy", "#", overline=True)]
+    lines.extend(["Classes with subclasses, and the classes that inherit from them.", ""])
+
+    def subclasses(cls: Compound) -> list[Compound]:
+        found = {ref.refid: classes[ref.refid] for ref in cls.derived if ref.refid in classes}
+        return sorted(found.values(), key=lambda c: c.name.lower())
+
+    def render_tree(cls: Compound, depth: int, ancestors: frozenset[str]) -> None:
+        indent = "  " * depth
+        lines.append(f"{indent}- {_doc_link(cls.name, class_docs[cls.refid], _HIERARCHY_PAGE)}")
+        children = [c for c in subclasses(cls) if c.refid not in ancestors]
+        if children:
+            lines.append("")
+            for child in children:
+                render_tree(child, depth + 1, ancestors | {child.refid})
+            lines.append("")
+
+    roots = [
+        cls
+        for cls in sorted(classes.values(), key=lambda c: c.name.lower())
+        if subclasses(cls) and not any(ref.refid in classes for ref in cls.bases)
+    ]
+    for cls in roots:
+        render_tree(cls, 0, frozenset({cls.refid}))
+    lines.append("")
     return "\n".join(lines)
 
 
@@ -90,7 +145,8 @@ def _render_namespace_tree(namespace: Compound) -> Iterator[tuple[Path, str]]:
 
 
 def _render_namespace(namespace: Compound, class_names: list[str]) -> str:
-    lines = [GENERATED_MARKER, "", *_title(_escape(namespace.name), "#", overline=True)]
+    lines = [GENERATED_MARKER, "", f".. _{namespace_label(namespace.name)}:", ""]
+    lines.extend(_title(_escape(namespace.name), "#", overline=True))
     if namespace.has_members:
         lines.extend([f".. cppapi-namespace:: {namespace.name}", ""])
 
@@ -116,11 +172,12 @@ def _render_namespace(namespace: Compound, class_names: list[str]) -> str:
 
 
 def _render_class(cls: Compound) -> str:
-    return "\n".join(
+    # Breathe shows the base classes and subclasses.
+    lines = [GENERATED_MARKER, "", *_title(_escape(cls.name), "#", overline=True)]
+    if cls.header:
+        lines.extend([f"``#include <{cls.header}>``", ""])
+    lines.extend(
         [
-            GENERATED_MARKER,
-            "",
-            *_title(_escape(cls.name), "#", overline=True),
             f".. {_DIRECTIVES[cls.kind]}:: {cls.name}",
             "   :members:",
             "   :protected-members:",
@@ -128,6 +185,15 @@ def _render_class(cls: Compound) -> str:
             "",
         ]
     )
+    return "\n".join(lines)
+
+
+def _doc_link(title: str, target: str, from_doc: str) -> str:
+    """Link to a generated page from another one, with document names that
+    are relative to the output directory.
+    """
+    relative = posixpath.relpath(target, posixpath.dirname(from_doc) or ".")
+    return f":doc:`{_escape_role(title)} <{relative}>`"
 
 
 def _namespace_dir(namespace: Compound) -> str:

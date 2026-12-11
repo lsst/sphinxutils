@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-__all__ = ["Compound", "load_cpp_api", "split_cpp_name"]
+__all__ = ["BaseRef", "Compound", "documented_namespace_members", "load_cpp_api", "split_cpp_name"]
 
 import re
 from collections.abc import Iterable
@@ -12,6 +12,27 @@ from xml.etree import ElementTree
 
 CLASS_KINDS = ("class", "struct", "union")
 """Doxygen compound kinds that get their own class page."""
+
+HEADER_SUFFIXES = (".h", ".hh", ".hpp", ".hxx")
+"""Suffixes of C++ header files."""
+
+
+@dataclass
+class BaseRef:
+    """A base class or subclass of a class."""
+
+    name: str
+    """C++ name, as Doxygen shows it, such as ``lsst::geom::Box2I`` or
+    ``ImageBase< PixelT >``.
+    """
+
+    refid: str = ""
+    """Doxygen ID of the class, if Doxygen documents it."""
+
+    prot: str = "public"
+    """Access of the inheritance: ``public``, ``protected``, or
+    ``private``.
+    """
 
 
 @dataclass
@@ -46,6 +67,17 @@ class Compound:
     """Whether the namespace has functions, typedefs, enums, variables, or
     a description of its own.
     """
+
+    header: str = ""
+    """Header that declares a class, such as ``lsst/geom/Box.h``, if it's
+    known.
+    """
+
+    bases: list[BaseRef] = field(default_factory=list)
+    """Base classes of a class."""
+
+    derived: list[BaseRef] = field(default_factory=list)
+    """Classes that inherit from a class."""
 
     @property
     def short_name(self) -> str:
@@ -173,7 +205,7 @@ class _CppApiLoader:
             has_members=(
                 _has_content(compounddef.find("briefdescription"))
                 or _has_content(compounddef.find("detaileddescription"))
-                or any(_is_cpp_member(m) for m in compounddef.iterfind("sectiondef/memberdef"))
+                or bool(documented_namespace_members(compounddef))
             ),
         )
         for ref in compounddef.iterfind("innerclass"):
@@ -197,12 +229,75 @@ class _CppApiLoader:
         compounddef = self._parse(refid)
         if compounddef is None or compounddef.get("kind") not in CLASS_KINDS:
             return None
+        location = compounddef.find("location")
+        header = location.get("file", "") if location is not None else ""
+        # Doxygen strips the package's include directory from the path, but
+        # some packages have headers in other include directories.
+        if header.startswith("include/") or "/include/" in header:
+            header = header.rpartition("include/")[2]
         return Compound(
             refid=refid,
             kind=compounddef.get("kind", "class"),
             name=compounddef.findtext("compoundname", default=""),
             brief=_plain_text(compounddef.find("briefdescription")),
+            header=header if header.endswith(HEADER_SUFFIXES) else "",
+            bases=[_base_ref(ref) for ref in compounddef.iterfind("basecompoundref")],
+            derived=[_base_ref(ref) for ref in compounddef.iterfind("derivedcompoundref")],
         )
+
+
+def documented_namespace_members(compounddef: ElementTree.Element) -> list[ElementTree.Element]:
+    r"""Select the members of a namespace that are documented on its page.
+
+    Parameters
+    ----------
+    compounddef
+        The ``compounddef`` element of a namespace.
+
+    Returns
+    -------
+    memberdefs
+        The ``memberdef`` elements of the documented members.
+
+    Notes
+    -----
+    Left out are:
+
+    - Members that aren't public, or that are defined in a Python module
+      that Doxygen merged into the namespace.
+    - Explicit template instantiations, which Doxygen documents as
+      functions but aren't valid declarations.
+    - Doxygen's copies of functions that are related to a class (with
+      ``\relates`` or a friend declaration), which have the ID of the
+      class and duplicate the namespace's own declaration.
+    """
+    prefix = f"{compounddef.get('id', '')}_"
+    memberdefs = list(compounddef.iterfind("sectiondef/memberdef"))
+    own_signatures = {_signature(m) for m in memberdefs if m.get("id", "").startswith(prefix)}
+    return [
+        m
+        for m in memberdefs
+        if _is_cpp_member(m)
+        and not _is_explicit_instantiation(m)
+        and (m.get("id", "").startswith(prefix) or _signature(m) not in own_signatures)
+    ]
+
+
+def _base_ref(ref: ElementTree.Element) -> BaseRef:
+    return BaseRef(name=ref.text or "", refid=ref.get("refid", ""), prot=ref.get("prot", "public"))
+
+
+def _signature(memberdef: ElementTree.Element) -> tuple[str, str]:
+    """Name and arguments of a namespace member."""
+    return memberdef.findtext("name", default=""), memberdef.findtext("argsstring", default="")
+
+
+def _is_explicit_instantiation(memberdef: ElementTree.Element) -> bool:
+    """Whether a member is an explicit template instantiation, such as
+    ``template int f<int>(int);``.
+    """
+    definition = memberdef.findtext("definition", default="")
+    return definition.startswith("template ") and memberdef.find("templateparamlist") is None
 
 
 def _is_cpp_member(memberdef: ElementTree.Element) -> bool:

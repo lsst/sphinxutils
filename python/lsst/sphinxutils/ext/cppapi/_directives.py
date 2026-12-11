@@ -6,7 +6,9 @@ from __future__ import annotations
 
 __all__ = ["CppApiClassDirective", "CppApiNamespaceDirective", "CppApiStructDirective"]
 
+from pathlib import Path
 from typing import TYPE_CHECKING, cast
+from xml.etree import ElementTree
 
 from breathe import parser
 from breathe.directives import BaseDirective
@@ -18,6 +20,8 @@ from breathe.renderer import filter
 from breathe.renderer.mask import NullMaskFactory
 from breathe.renderer.target import create_target_handler
 from docutils.parsers.rst.directives import unchanged_required
+
+from ._model import documented_namespace_members
 
 if TYPE_CHECKING:
     from breathe.project import ProjectOptions
@@ -49,9 +53,16 @@ def _is_foreign_class_member(nstack: filter.NodeStack) -> bool:
 
 
 class _CppApiDirective(BaseDirective):
-    """Shared implementation of the cppapi directives."""
+    """Shared implementation of the cppapi directives.
+
+    Members that Doxygen defines more than once in a compound, which happens
+    when it reads the same header through two paths, are only rendered once.
+    """
 
     kind: str
+
+    xml_dir: Path
+    """Doxygen XML directory of the project."""
 
     def make_filter(self) -> filter.DoxFilter:
         """Make Breathe's render filter for the compound."""
@@ -78,11 +89,21 @@ class _CppApiDirective(BaseDirective):
             warning = self.create_warning(project_info, name=name, kind=self.kind)
             return warning.warn(f'{self.name}: Cannot find {self.kind} "{{name}}" {{tail}}')
 
+        self.xml_dir = Path(project_info.project_path())
         render_filter = self.make_filter()
+        # First memberdef node with each ID
+        first_members: dict[str, object] = {}
+
+        def is_repeated(nstack: filter.NodeStack) -> bool:
+            node = nstack.node
+            if not isinstance(node, parser.Node_memberdefType):
+                return False
+            return first_members.setdefault(node.id, node) is not node
+
         return self.render(
             matches[0],
             project_info,
-            lambda nstack: not self.skip(nstack) and render_filter(nstack),
+            lambda nstack: not self.skip(nstack) and not is_repeated(nstack) and render_filter(nstack),
             create_target_handler(self.options, self.env),
             NullMaskFactory(),
             self.directive_args,
@@ -94,8 +115,9 @@ class CppApiNamespaceDirective(_CppApiDirective, DoxygenNamespaceDirective):
     variables) of a namespace.
 
     Unlike ``doxygennamespace``, classes and inner namespaces aren't rendered
-    because they have their own pages, and members that Doxygen found in
-    Python modules are skipped.
+    because they have their own pages, only members selected by
+    `documented_namespace_members` are rendered, and Python docstrings are
+    left out of the description.
     """
 
     option_spec = {
@@ -104,6 +126,8 @@ class CppApiNamespaceDirective(_CppApiDirective, DoxygenNamespaceDirective):
     }
 
     def make_filter(self) -> filter.DoxFilter:
+        # IDs of the documented members, by namespace ID
+        self._documented_ids: dict[str, set[str]] = {}
         self.options.update({"members": None, "undoc-members": None})
         return create_render_filter(self.app, "namespace", self.options)  # type: ignore[arg-type]
 
@@ -111,7 +135,20 @@ class CppApiNamespaceDirective(_CppApiDirective, DoxygenNamespaceDirective):
         if nstack.stack[0].tag in ("innerclass", "innernamespace"):
             return True
         node = nstack.node
-        return isinstance(node, parser.Node_memberdefType) and node.location.file.endswith(".py")
+        if nstack.stack[0].tag == "verbatim":
+            # Doxygen adds the docstring of a Python module to the
+            # description of the namespace as a verbatim block.
+            return not any(isinstance(item.value, parser.Node_memberdefType) for item in nstack.stack)
+        if not isinstance(node, parser.Node_memberdefType):
+            return False
+        compounddef = nstack.ancestor(2)
+        if not isinstance(compounddef, parser.Node_compounddefType):
+            return False
+        if compounddef.id not in self._documented_ids:
+            xml = ElementTree.parse(self.xml_dir / f"{compounddef.id}.xml").getroot().find("compounddef")
+            members = documented_namespace_members(xml) if xml is not None else []
+            self._documented_ids[compounddef.id] = {m.get("id", "") for m in members}
+        return node.id not in self._documented_ids[compounddef.id]
 
 
 class CppApiClassDirective(_CppApiDirective, DoxygenClassDirective):

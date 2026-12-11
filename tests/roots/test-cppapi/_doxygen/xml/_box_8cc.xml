@@ -1,0 +1,26 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.13.2" xml:lang="en-US">
+  <compounddef id="_box_8cc" kind="file" language="C++">
+    <compoundname>Box.cc</compoundname>
+    <includes refid="_box_8h" local="yes">lsst/demo/Box.h</includes>
+    <incdepgraph>
+      <node id="2">
+        <label>lsst/demo/Box.h</label>
+        <link refid="_box_8h"/>
+      </node>
+      <node id="1">
+        <label>Box.cc</label>
+        <link refid="_box_8cc"/>
+        <childnode refid="2" relation="include">
+        </childnode>
+      </node>
+    </incdepgraph>
+    <innernamespace refid="namespacelsst">lsst</innernamespace>
+    <innernamespace refid="namespacelsst_1_1demo">lsst::demo</innernamespace>
+    <briefdescription>
+    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+    <location file="Box.cc"/>
+  </compounddef>
+</doxygen>

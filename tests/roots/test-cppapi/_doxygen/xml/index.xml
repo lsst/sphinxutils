@@ -6,6 +6,7 @@
     <member refid="classlsst_1_1demo_1_1_box_1a81036d6a74000baeb6768eaab4061c3f" kind="function"><name>getWidth</name></member>
     <member refid="classlsst_1_1demo_1_1_box_1a50597f04e0c8c1f26b4d61df8e87e714" kind="function"><name>undocumented</name></member>
     <member refid="classlsst_1_1demo_1_1_box_1a7bec94cc3db9a331da3f74708b23dc0d" kind="function"><name>setWidth</name></member>
+    <member refid="classlsst_1_1demo_1_1_box_1aae26e9846790fbf02cb21e772349dc29" kind="function"><name>operator==</name></member>
   </compound>
   <compound refid="structlsst_1_1demo_1_1_box_1_1_corner" kind="struct"><name>lsst::demo::Box::Corner</name>
     <member refid="structlsst_1_1demo_1_1_box_1_1_corner_1ad92f37a1c3780e12d678b77305ef62ed" kind="variable"><name>x</name></member>
@@ -30,7 +31,11 @@
   </compound>
   <compound refid="namespacelsst_1_1demo" kind="namespace"><name>lsst::demo</name>
     <member refid="namespacelsst_1_1demo_1aa3a29f4cf7dacbbba81a1ac961650200" kind="variable"><name>version</name></member>
+    <member refid="namespacelsst_1_1demo_1aae26e9846790fbf02cb21e772349dc29" kind="function"><name>operator==</name></member>
     <member refid="namespacelsst_1_1demo_1a65fbea9a2d1661189b9a0b9e82c724c9" kind="function"><name>add</name></member>
+    <member refid="namespacelsst_1_1demo_1a306a4ba91a16165927da9309bfc3e4f2" kind="function"><name>twice</name></member>
+    <member refid="namespacelsst_1_1demo_1a7fee8c1bb6abef9fe48c0a16bb3f2e56" kind="function"><name>twice&lt; int &gt;</name></member>
+    <member refid="classlsst_1_1demo_1_1_box_1aae26e9846790fbf02cb21e772349dc29" kind="function"><name>operator==</name></member>
   </compound>
   <compound refid="namespacelsst_1_1demo_1_1_0d020153302335232331316263057255032077056160115300" kind="namespace"><name>lsst::demo::@020153302335232331316263057255032077056160115300</name>
   </compound>
@@ -51,6 +56,8 @@
   <compound refid="demo_2____init_____8py" kind="file"><name>__init__.py</name>
   </compound>
   <compound refid="__private_8py" kind="file"><name>_private.py</name>
+  </compound>
+  <compound refid="_box_8cc" kind="file"><name>Box.cc</name>
   </compound>
   <compound refid="dir_cf0987854934dcb74056f0357e084d36" kind="dir"><name>lsst/demo</name>
   </compound>

@@ -2,6 +2,19 @@
 <doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.13.2" xml:lang="en-US">
   <compounddef id="_box_8h" kind="file" language="C++">
     <compoundname>Box.h</compoundname>
+    <includedby refid="_box_8cc" local="yes">Box.cc</includedby>
+    <invincdepgraph>
+      <node id="1">
+        <label>lsst/demo/Box.h</label>
+        <link refid="_box_8h"/>
+        <childnode refid="2" relation="include">
+        </childnode>
+      </node>
+      <node id="2">
+        <label>Box.cc</label>
+        <link refid="_box_8cc"/>
+      </node>
+    </invincdepgraph>
     <innerclass refid="classlsst_1_1demo_1_1_box" prot="public">lsst::demo::Box</innerclass>
     <innerclass refid="structlsst_1_1demo_1_1_box_1_1_corner" prot="public">lsst::demo::Box::Corner</innerclass>
     <innerclass refid="classlsst_1_1demo_1_1_labeled_box" prot="public">lsst::demo::LabeledBox</innerclass>

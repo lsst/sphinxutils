@@ -7,15 +7,25 @@ The Doxygen XML of the test site is generated from the sources in
 
 from __future__ import annotations
 
+import copy
+import shutil
+from collections.abc import Callable
 from pathlib import Path
 from typing import IO
+from xml.etree import ElementTree
 
 import pytest
 from bs4 import BeautifulSoup
 from sphinx.application import Sphinx
 
-from lsst.sphinxutils.ext.cppapi._model import Compound, load_cpp_api, split_cpp_name
-from lsst.sphinxutils.ext.cppapi._writer import GENERATED_MARKER, write_cpp_api
+from lsst.sphinxutils.ext.cppapi._model import (
+    BaseRef,
+    Compound,
+    documented_namespace_members,
+    load_cpp_api,
+    split_cpp_name,
+)
+from lsst.sphinxutils.ext.cppapi._writer import GENERATED_MARKER, namespace_label, write_cpp_api
 
 XML_DIR = Path(__file__).parent.parent / "roots" / "test-cppapi" / "_doxygen" / "xml"
 
@@ -53,9 +63,28 @@ def test_load_cpp_api() -> None:
         ("lsst::demo::Point", "class"),
         ("lsst::demo::Point< T, 2 >", "class"),
     ]
-    assert demo.classes[0].brief == "An integer box."
+    box, labeled_box = demo.classes[:2]
+    assert box.brief == "An integer box."
+    assert box.header == "lsst/demo/Box.h"
+    assert box.bases == []
+    assert box.derived == [BaseRef("lsst::demo::LabeledBox", "classlsst_1_1demo_1_1_labeled_box")]
+    assert labeled_box.bases == [BaseRef("lsst::demo::Box", "classlsst_1_1demo_1_1_box")]
     assert [n.name for n in demo.namespaces] == ["lsst::demo::geom"]
     assert demo.namespaces[0].short_name == "geom"
+
+
+def test_documented_namespace_members() -> None:
+    """Python members, explicit template instantiations, and Doxygen's
+    copies of related functions aren't documented.
+    """
+    compounddef = ElementTree.parse(XML_DIR / "namespacelsst_1_1demo.xml").getroot().find("compounddef")
+    assert compounddef is not None
+    members = documented_namespace_members(compounddef)
+    assert [(m.findtext("name"), m.get("id", "").split("_1a")[0]) for m in members] == [
+        ("operator==", "namespacelsst_1_1demo"),
+        ("add", "namespacelsst_1_1demo"),
+        ("twice", "namespacelsst_1_1demo"),
+    ]
 
 
 def test_load_cpp_api_missing_root() -> None:
@@ -77,6 +106,7 @@ def test_write_cpp_api(tmp_path: Path) -> None:
     lsst = load_demo()
     paths = write_cpp_api([lsst], tmp_path, intro="Intro.")
     assert sorted(p.relative_to(tmp_path).as_posix() for p in paths) == [
+        "hierarchy.rst",
         "index.rst",
         "lsst/demo/Box.rst",
         "lsst/demo/LabeledBox.rst",
@@ -90,8 +120,19 @@ def test_write_cpp_api(tmp_path: Path) -> None:
     box = (tmp_path / "lsst/demo/Box.rst").read_text()
     assert box.startswith(GENERATED_MARKER)
     assert ".. cppapi-class:: lsst::demo::Box\n" in box
+    assert "``#include <lsst/demo/Box.h>``" in box
+
+    hierarchy = (tmp_path / "hierarchy.rst").read_text()
+    assert (
+        "- :doc:`lsst::demo::Box <lsst/demo/Box>`\n"
+        "\n"
+        "  - :doc:`lsst::demo::LabeledBox <lsst/demo/LabeledBox>`\n"
+    ) in hierarchy
+    index = (tmp_path / "index.rst").read_text()
+    assert "   Class hierarchy <hierarchy>\n" in index
 
     demo = (tmp_path / "lsst/demo/index.rst").read_text()
+    assert ".. _cpp-api-lsst-demo:\n" in demo
     assert ".. cppapi-namespace:: lsst::demo\n" in demo
     assert ":doc:`Point\\< T, 2 > <Point-T-2>`" in demo
     assert "   Point< T, 2 > <Point-T-2>\n" in demo
@@ -120,6 +161,11 @@ def test_write_cpp_api_updates(tmp_path: Path) -> None:
     assert not (tmp_path / "lsst/demo/Point.rst").exists()
     assert not (tmp_path / "lsst/demo/geom").exists()
     assert handwritten.exists()
+
+
+def test_namespace_label() -> None:
+    """Labels are made from the components of the namespace name."""
+    assert namespace_label("lsst::afw::table") == "cpp-api-lsst-afw-table"
 
 
 def test_class_page_names_case_insensitive(tmp_path: Path) -> None:
@@ -161,12 +207,20 @@ def test_cppapi_site(app: Sphinx, status: IO[str], warning: IO[str]) -> None:
 
     demo = BeautifulSoup((outdir / "cpp-api/lsst/demo/index.html").read_text(), "html.parser")
     ids = {tag["id"] for tag in demo.select("dt[id]")}
-    # Members of the namespace
-    assert "_CPPv4N4lsst4demo3addEii" in ids
-    # Classes and the Python members are not rendered on the namespace page
-    assert not any("Box" in i for i in ids)
+    # Members of the namespace, without the explicit instantiation of twice
+    # and the class's copy of operator==
+    assert ids == {
+        "_CPPv4N4lsst4demoE",
+        "_CPPv4N4lsst4demo3addEii",
+        "_CPPv4I0EN4lsst4demo5twiceE1T1T",
+        "_CPPv4N4lsst4demoeqERK3BoxRK3Box",
+    }
+    # Classes and the Python members and docstring are not rendered on the
+    # namespace page
+    assert "_CPPv4N4lsst4demo3BoxE" not in ids
     assert "version" not in demo.text
     assert "PyThing" not in demo.text
+    assert "Python side" not in demo.text
 
     box = BeautifulSoup((outdir / "cpp-api/lsst/demo/Box.html").read_text(), "html.parser")
     box_ids = {tag["id"] for tag in box.select("dt[id]")}
@@ -176,9 +230,34 @@ def test_cppapi_site(app: Sphinx, status: IO[str], warning: IO[str]) -> None:
     assert "_CPPv4N4lsst4demo3Box12undocumentedEv" in box_ids
     assert "_CPPv4N4lsst4demo3Box8setWidthEi" in box_ids  # protected
     assert not any("_width" in i for i in box_ids)  # private
+    assert "#include <lsst/demo/Box.h>" in box.text
+
+    hierarchy = BeautifulSoup((outdir / "cpp-api/hierarchy.html").read_text(), "html.parser")
+    links = [a.text for a in hierarchy.select("div.body li a")]
+    assert links == ["lsst::demo::Box", "lsst::demo::LabeledBox"]
 
     # :cpp: roles in other pages resolve to the generated pages
     root = BeautifulSoup((outdir / "index.html").read_text(), "html.parser")
     hrefs = [a["href"] for a in root.select("a.reference.internal")]
     assert "cpp-api/lsst/demo/Box.html#_CPPv4N4lsst4demo3BoxE" in hrefs
     assert "cpp-api/lsst/demo/index.html#_CPPv4N4lsst4demo3addEii" in hrefs
+    assert "cpp-api/lsst/demo/index.html#cpp-api-lsst-demo" in hrefs
+
+
+def test_cppapi_repeated_members(make_app: Callable[..., Sphinx], rootdir: Path, tmp_path: Path) -> None:
+    """Members that Doxygen defines more than once are rendered once."""
+    srcdir = tmp_path / "cppapi"
+    shutil.copytree(rootdir / "test-cppapi", srcdir)
+    box_path = srcdir / "_doxygen/xml/classlsst_1_1demo_1_1_box.xml"
+    box_xml = ElementTree.parse(box_path)
+    sectiondef = box_xml.find("compounddef/sectiondef[@kind='public-func']")
+    assert sectiondef is not None
+    sectiondef.append(copy.deepcopy(sectiondef.find("memberdef")))
+    box_xml.write(box_path)
+
+    app = make_app("html", srcdir=srcdir)
+    app.build()
+    assert "Duplicate C++ declaration" not in app._warning.getvalue()
+    box = BeautifulSoup((Path(app.outdir) / "cpp-api/lsst/demo/Box.html").read_text(), "html.parser")
+    ids = [tag["id"] for tag in box.select("dt[id]")]
+    assert ids.count("_CPPv4N4lsst4demo3Box3BoxEi") == 1

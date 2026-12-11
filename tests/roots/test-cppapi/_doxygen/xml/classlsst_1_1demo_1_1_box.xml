@@ -92,6 +92,31 @@
         <location file="lsst/demo/Box.h" line="26" column="10"/>
       </memberdef>
     </sectiondef>
+    <sectiondef kind="related">
+      <memberdef kind="function" id="classlsst_1_1demo_1_1_box_1aae26e9846790fbf02cb21e772349dc29" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>bool</type>
+        <definition>bool operator==</definition>
+        <argsstring>(Box const &amp;a, Box const &amp;b)</argsstring>
+        <name>operator==</name>
+        <qualifiedname>lsst::demo::Box::operator==</qualifiedname>
+        <param>
+          <type><ref refid="classlsst_1_1demo_1_1_box" kindref="compound">Box</ref> const &amp;</type>
+          <declname>a</declname>
+        </param>
+        <param>
+          <type><ref refid="classlsst_1_1demo_1_1_box" kindref="compound">Box</ref> const &amp;</type>
+          <declname>b</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+<para>Whether two boxes have the same width. </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="lsst/demo/Box.h" line="37" column="6" declfile="lsst/demo/Box.h" declline="37" declcolumn="6"/>
+      </memberdef>
+    </sectiondef>
     <briefdescription>
 <para>An integer box. </para>
     </briefdescription>
@@ -114,6 +139,7 @@
       <member refid="classlsst_1_1demo_1_1_box_1a66bab134d49cc3a5c079af0943a4f9be" prot="private" virt="non-virtual"><scope>lsst::demo::Box</scope><name>_width</name></member>
       <member refid="classlsst_1_1demo_1_1_box_1aae33faf1d7b560364d0cc306c4033846" prot="public" virt="non-virtual"><scope>lsst::demo::Box</scope><name>Box</name></member>
       <member refid="classlsst_1_1demo_1_1_box_1a81036d6a74000baeb6768eaab4061c3f" prot="public" virt="non-virtual"><scope>lsst::demo::Box</scope><name>getWidth</name></member>
+      <member refid="classlsst_1_1demo_1_1_box_1aae26e9846790fbf02cb21e772349dc29" prot="public" virt="non-virtual"><scope>lsst::demo::Box</scope><name>operator==</name></member>
       <member refid="classlsst_1_1demo_1_1_box_1a7bec94cc3db9a331da3f74708b23dc0d" prot="protected" virt="non-virtual"><scope>lsst::demo::Box</scope><name>setWidth</name></member>
       <member refid="classlsst_1_1demo_1_1_box_1a50597f04e0c8c1f26b4d61df8e87e714" prot="public" virt="non-virtual"><scope>lsst::demo::Box</scope><name>undocumented</name></member>
     </listofallmembers>

@@ -131,14 +131,16 @@ class DoxygenConfiguration:
     """
 
     exclude_patterns: list[str] = field(
-        default_factory=lambda: ["*/.git", "*/.sconf_temp", "*/python/*.cc"],
+        default_factory=lambda: ["*/.git", "*/.sconf_temp", "*/python/*.cc", "*/build-*/*"],
         metadata={"doxygen_tag": "EXCLUDE_PATTERNS"},
     )
     """Absolute file paths that match these patterns are excluded from the
     Doxygen build.
 
     Pybind11 wrappers are excluded because Doxygen doesn't handle them
-    correctly.
+    correctly. Meson build directories (such as ``build-release`` in
+    gauss2d) are excluded because they have copies of headers, which
+    Doxygen would document twice.
     """
 
     exclude_symbols: list[str] = field(default_factory=list, metadata={"doxygen_tag": "EXCLUDE_SYMBOLS"})
