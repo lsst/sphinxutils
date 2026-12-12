@@ -1,0 +1,70 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygenindex xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="index.xsd" version="1.13.2" xml:lang="en-US">
+  <compound refid="classlsst_1_1demo_1_1_box" kind="class"><name>lsst::demo::Box</name>
+    <member refid="classlsst_1_1demo_1_1_box_1a66bab134d49cc3a5c079af0943a4f9be" kind="variable"><name>_width</name></member>
+    <member refid="classlsst_1_1demo_1_1_box_1aae33faf1d7b560364d0cc306c4033846" kind="function"><name>Box</name></member>
+    <member refid="classlsst_1_1demo_1_1_box_1a81036d6a74000baeb6768eaab4061c3f" kind="function"><name>getWidth</name></member>
+    <member refid="classlsst_1_1demo_1_1_box_1a50597f04e0c8c1f26b4d61df8e87e714" kind="function"><name>undocumented</name></member>
+    <member refid="classlsst_1_1demo_1_1_box_1a7bec94cc3db9a331da3f74708b23dc0d" kind="function"><name>setWidth</name></member>
+    <member refid="classlsst_1_1demo_1_1_box_1aae26e9846790fbf02cb21e772349dc29" kind="function"><name>operator==</name></member>
+  </compound>
+  <compound refid="structlsst_1_1demo_1_1_box_1_1_corner" kind="struct"><name>lsst::demo::Box::Corner</name>
+    <member refid="structlsst_1_1demo_1_1_box_1_1_corner_1ad92f37a1c3780e12d678b77305ef62ed" kind="variable"><name>x</name></member>
+  </compound>
+  <compound refid="classlsst_1_1demo_1_1detail_1_1_hidden" kind="class"><name>lsst::demo::detail::Hidden</name>
+  </compound>
+  <compound refid="classlsst_1_1demo_1_1_labeled_box" kind="class"><name>lsst::demo::LabeledBox</name>
+    <member refid="classlsst_1_1demo_1_1_labeled_box_1a7d11df11dae8fe62d534c7bb1071c46e" kind="function"><name>LabeledBox</name></member>
+  </compound>
+  <compound refid="classlsst_1_1demo_1_1_point" kind="class"><name>lsst::demo::Point</name>
+    <member refid="classlsst_1_1demo_1_1_point_1a0148bf14ee4f897c40fbdc185bafe9db" kind="variable"><name>x</name></member>
+  </compound>
+  <compound refid="classlsst_1_1demo_1_1_point_3_01_t_00_012_01_4" kind="class"><name>lsst::demo::Point&lt; T, 2 &gt;</name>
+    <member refid="classlsst_1_1demo_1_1_point_3_01_t_00_012_01_4_1a5c4699170db27dc81b6c47e957cd1c35" kind="variable"><name>x</name></member>
+    <member refid="classlsst_1_1demo_1_1_point_3_01_t_00_012_01_4_1a4eedfc655c49c4cb31335f28e3da2e7f" kind="variable"><name>y</name></member>
+    <member refid="classlsst_1_1demo_1_1_point_1a0148bf14ee4f897c40fbdc185bafe9db" kind="variable"><name>x</name></member>
+  </compound>
+  <compound refid="classlsst_1_1demo_1_1_py_thing" kind="class"><name>lsst::demo::PyThing</name>
+  </compound>
+  <compound refid="namespacelsst" kind="namespace"><name>lsst</name>
+    <member refid="namespacelsst_1a7c0ed53c027562027a446b4e8229182c" kind="variable"><name>__path__</name></member>
+  </compound>
+  <compound refid="namespacelsst_1_1demo" kind="namespace"><name>lsst::demo</name>
+    <member refid="namespacelsst_1_1demo_1aa3a29f4cf7dacbbba81a1ac961650200" kind="variable"><name>version</name></member>
+    <member refid="namespacelsst_1_1demo_1aae26e9846790fbf02cb21e772349dc29" kind="function"><name>operator==</name></member>
+    <member refid="namespacelsst_1_1demo_1a65fbea9a2d1661189b9a0b9e82c724c9" kind="function"><name>add</name></member>
+    <member refid="namespacelsst_1_1demo_1a306a4ba91a16165927da9309bfc3e4f2" kind="function"><name>twice</name></member>
+    <member refid="namespacelsst_1_1demo_1a7fee8c1bb6abef9fe48c0a16bb3f2e56" kind="function"><name>twice&lt; int &gt;</name></member>
+    <member refid="classlsst_1_1demo_1_1_box_1aae26e9846790fbf02cb21e772349dc29" kind="function"><name>operator==</name></member>
+  </compound>
+  <compound refid="namespacelsst_1_1demo_1_1_0d020153302335232331316263057255032077056160115300" kind="namespace"><name>lsst::demo::@020153302335232331316263057255032077056160115300</name>
+  </compound>
+  <compound refid="namespacelsst_1_1demo_1_1__private" kind="namespace"><name>lsst::demo::_private</name>
+    <member refid="namespacelsst_1_1demo_1_1__private_1a53deebcfe6b27c15344bc9d517792c55" kind="function"><name>helper</name></member>
+  </compound>
+  <compound refid="namespacelsst_1_1demo_1_1detail" kind="namespace"><name>lsst::demo::detail</name>
+  </compound>
+  <compound refid="namespacelsst_1_1demo_1_1geom" kind="namespace"><name>lsst::demo::geom</name>
+    <member refid="namespacelsst_1_1demo_1_1geom_1ab69435e3a6de73c66fa3292865878a7e" kind="enum"><name>AngleUnit</name></member>
+    <member refid="namespacelsst_1_1demo_1_1geom_1ab69435e3a6de73c66fa3292865878a7ea017969ba49117264eb077e9f66daacfd" kind="enumvalue"><name>radians</name></member>
+    <member refid="namespacelsst_1_1demo_1_1geom_1ab69435e3a6de73c66fa3292865878a7ea18daee01fc6e54aacd7f4c2eef60ff4d" kind="enumvalue"><name>degrees</name></member>
+  </compound>
+  <compound refid="_box_8h" kind="file"><name>Box.h</name>
+  </compound>
+  <compound refid="____init_____8py" kind="file"><name>__init__.py</name>
+  </compound>
+  <compound refid="demo_2____init_____8py" kind="file"><name>__init__.py</name>
+  </compound>
+  <compound refid="__private_8py" kind="file"><name>_private.py</name>
+  </compound>
+  <compound refid="_box_8cc" kind="file"><name>Box.cc</name>
+  </compound>
+  <compound refid="dir_cf0987854934dcb74056f0357e084d36" kind="dir"><name>lsst/demo</name>
+  </compound>
+  <compound refid="dir_5c703558dfa5594cfa145344ec9811a0" kind="dir"><name>lsst/demo</name>
+  </compound>
+  <compound refid="dir_807bbb3fd749a7d186583945b5757323" kind="dir"><name>lsst</name>
+  </compound>
+  <compound refid="dir_d636e51d042aeddf07edacc9f18ac821" kind="dir"><name>lsst</name>
+  </compound>
+</doxygenindex>

@@ -1,0 +1,29 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.13.2" xml:lang="en-US">
+  <compounddef id="namespacelsst" kind="namespace" language="C++">
+    <compoundname>lsst</compoundname>
+    <innernamespace refid="namespacelsst_1_1demo">lsst::demo</innernamespace>
+    <sectiondef kind="var">
+      <memberdef kind="variable" id="namespacelsst_1a7c0ed53c027562027a446b4e8229182c" prot="private" static="no" mutable="no">
+        <type></type>
+        <definition>lsst::__path__</definition>
+        <argsstring></argsstring>
+        <name>__path__</name>
+        <qualifiedname>lsst.__path__</qualifiedname>
+        <initializer>=  pkgutil.extend_path(__path__, __name__)</initializer>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="lsst/__init__.py" line="3" column="1" bodyfile="lsst/__init__.py" bodystart="3" bodyend="-1"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+    <location file="lsst/demo/Box.h" line="4" column="1"/>
+  </compounddef>
+</doxygen>

@@ -7,6 +7,7 @@ __all__ = (
     "Package",
     "discover_setup_packages",
     "find_package_docs",
+    "find_package_doxygen",
     "find_table_file",
     "list_packages_in_eups_table",
 )
@@ -282,6 +283,35 @@ def find_package_docs(package_dir: str | Path, skipped_names: list[str] | None =
             package.static_doc_dirs[relative_static_dir] = full_static_dir
             logger.debug("Found _static doc dir: %s", full_static_dir)
 
+    _find_doxygen_confs(package)
+
+    return package
+
+
+def find_package_doxygen(package_dir: str | Path) -> Package | None:
+    """Find the Doxygen configuration of a package that may not have
+    Sphinx documentation content (no ``manifest.yaml``).
+
+    Parameters
+    ----------
+    package_dir
+        Directory of an EUPS package.
+
+    Returns
+    -------
+    package
+        Metadata about the package, or `None` if the package has neither a
+        ``doxygen.conf`` nor a ``doxygen.conf.in`` file.
+    """
+    package_dir = Path(package_dir)
+    package = Package(root_dir=package_dir, doc_dir=package_dir / "doc")
+    _find_doxygen_confs(package)
+    if package.doxygen_conf_path is None and package.doxygen_conf_in_path is None:
+        return None
+    return package
+
+
+def _find_doxygen_confs(package: Package) -> None:
     doxygen_conf_path = package.doc_dir / "doxygen.conf"
     if doxygen_conf_path.is_file():
         package.doxygen_conf_path = doxygen_conf_path
@@ -289,8 +319,6 @@ def find_package_docs(package_dir: str | Path, skipped_names: list[str] | None =
     doxygen_conf_in_path = package.doc_dir / "doxygen.conf.in"
     if doxygen_conf_in_path.is_file():
         package.doxygen_conf_in_path = doxygen_conf_in_path
-
-    return package
 
 
 class NoPackageDocsError(Exception):

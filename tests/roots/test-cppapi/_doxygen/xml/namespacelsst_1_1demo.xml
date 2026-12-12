@@ -1,0 +1,150 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.13.2" xml:lang="en-US">
+  <compounddef id="namespacelsst_1_1demo" kind="namespace" language="C++">
+    <compoundname>lsst::demo</compoundname>
+    <innerclass refid="classlsst_1_1demo_1_1_box" prot="public">lsst::demo::Box</innerclass>
+    <innerclass refid="classlsst_1_1demo_1_1_labeled_box" prot="public">lsst::demo::LabeledBox</innerclass>
+    <innerclass refid="classlsst_1_1demo_1_1_point" prot="public">lsst::demo::Point</innerclass>
+    <innerclass refid="classlsst_1_1demo_1_1_point_3_01_t_00_012_01_4" prot="public">lsst::demo::Point&lt; T, 2 &gt;</innerclass>
+    <innerclass refid="classlsst_1_1demo_1_1_py_thing" prot="public">lsst::demo::PyThing</innerclass>
+    <innernamespace refid="namespacelsst_1_1demo_1_1__private">lsst::demo::_private</innernamespace>
+    <innernamespace refid="namespacelsst_1_1demo_1_1detail">lsst::demo::detail</innernamespace>
+    <innernamespace refid="namespacelsst_1_1demo_1_1geom">lsst::demo::geom</innernamespace>
+    <sectiondef kind="var">
+      <memberdef kind="variable" id="namespacelsst_1_1demo_1aa3a29f4cf7dacbbba81a1ac961650200" prot="public" static="no" mutable="no">
+        <type>str</type>
+        <definition>str lsst::demo::version</definition>
+        <argsstring></argsstring>
+        <name>version</name>
+        <qualifiedname>lsst::demo.version</qualifiedname>
+        <initializer>=  &quot;1.0&quot;</initializer>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="lsst/demo/__init__.py" line="3" column="1" bodyfile="lsst/demo/__init__.py" bodystart="3" bodyend="-1"/>
+      </memberdef>
+    </sectiondef>
+    <sectiondef kind="func">
+      <memberdef kind="function" id="namespacelsst_1_1demo_1aae26e9846790fbf02cb21e772349dc29" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>bool</type>
+        <definition>bool operator==</definition>
+        <argsstring>(Box const &amp;a, Box const &amp;b)</argsstring>
+        <name>operator==</name>
+        <qualifiedname>lsst::demo::operator==</qualifiedname>
+        <param>
+          <type><ref refid="classlsst_1_1demo_1_1_box" kindref="compound">Box</ref> const &amp;</type>
+          <declname>a</declname>
+        </param>
+        <param>
+          <type><ref refid="classlsst_1_1demo_1_1_box" kindref="compound">Box</ref> const &amp;</type>
+          <declname>b</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+<para>Whether two boxes have the same width. </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="lsst/demo/Box.h" line="37" column="6" declfile="lsst/demo/Box.h" declline="37" declcolumn="6"/>
+      </memberdef>
+      <memberdef kind="function" id="namespacelsst_1_1demo_1a65fbea9a2d1661189b9a0b9e82c724c9" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>int</type>
+        <definition>int lsst::demo::add</definition>
+        <argsstring>(int a, int b)</argsstring>
+        <name>add</name>
+        <qualifiedname>lsst::demo::add</qualifiedname>
+        <param>
+          <type>int</type>
+          <declname>a</declname>
+        </param>
+        <param>
+          <type>int</type>
+          <declname>b</declname>
+        </param>
+        <briefdescription>
+<para>Add two numbers, with <computeroutput>markup</computeroutput> and <emphasis>emphasis</emphasis>. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="lsst/demo/Box.h" line="61" column="5" declfile="lsst/demo/Box.h" declline="61" declcolumn="5"/>
+      </memberdef>
+      <memberdef kind="function" id="namespacelsst_1_1demo_1a306a4ba91a16165927da9309bfc3e4f2" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <templateparamlist>
+          <param>
+            <type>typename T</type>
+          </param>
+        </templateparamlist>
+        <type>T</type>
+        <definition>T lsst::demo::twice</definition>
+        <argsstring>(T value)</argsstring>
+        <name>twice</name>
+        <qualifiedname>lsst::demo::twice</qualifiedname>
+        <param>
+          <type>T</type>
+          <declname>value</declname>
+        </param>
+        <briefdescription>
+<para>Twice a value. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="Box.cc" line="7" column="3" bodyfile="Box.cc" bodystart="7" bodyend="9" declfile="lsst/demo/Box.h" declline="65" declcolumn="3"/>
+      </memberdef>
+      <memberdef kind="function" id="namespacelsst_1_1demo_1a7fee8c1bb6abef9fe48c0a16bb3f2e56" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>template int</type>
+        <definition>template int lsst::demo::twice&lt; int &gt;</definition>
+        <argsstring>(int)</argsstring>
+        <name>twice&lt; int &gt;</name>
+        <qualifiedname>lsst::demo::twice&lt; int &gt;</qualifiedname>
+        <param>
+          <type>int</type>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="Box.cc" line="11" column="10" declfile="Box.cc" declline="11" declcolumn="10"/>
+      </memberdef>
+      <memberdef kind="function" id="classlsst_1_1demo_1_1_box_1aae26e9846790fbf02cb21e772349dc29" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>bool</type>
+        <definition>bool operator==</definition>
+        <argsstring>(Box const &amp;a, Box const &amp;b)</argsstring>
+        <name>operator==</name>
+        <qualifiedname>lsst::demo::Box::operator==</qualifiedname>
+        <param>
+          <type><ref refid="classlsst_1_1demo_1_1_box" kindref="compound">Box</ref> const &amp;</type>
+          <declname>a</declname>
+        </param>
+        <param>
+          <type><ref refid="classlsst_1_1demo_1_1_box" kindref="compound">Box</ref> const &amp;</type>
+          <declname>b</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+<para>Whether two boxes have the same width. </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="lsst/demo/Box.h" line="37" column="6" declfile="lsst/demo/Box.h" declline="37" declcolumn="6"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+<para>Demonstration package. </para>
+    </briefdescription>
+    <detaileddescription>
+<para><verbatim>Python side of the demonstration package.</verbatim> </para>
+    </detaileddescription>
+    <location file="lsst/demo/Box.h" line="6" column="1"/>
+  </compounddef>
+</doxygen>

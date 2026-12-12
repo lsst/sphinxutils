@@ -1,0 +1,147 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.13.2" xml:lang="en-US">
+  <compounddef id="classlsst_1_1demo_1_1_box" kind="class" language="C++" prot="public">
+    <compoundname>lsst::demo::Box</compoundname>
+    <derivedcompoundref refid="classlsst_1_1demo_1_1_labeled_box" prot="public" virt="non-virtual">lsst::demo::LabeledBox</derivedcompoundref>
+    <includes refid="_box_8h" local="no">Box.h</includes>
+    <innerclass refid="structlsst_1_1demo_1_1_box_1_1_corner" prot="public">lsst::demo::Box::Corner</innerclass>
+    <sectiondef kind="private-attrib">
+      <memberdef kind="variable" id="classlsst_1_1demo_1_1_box_1a66bab134d49cc3a5c079af0943a4f9be" prot="private" static="no" mutable="no">
+        <type>int</type>
+        <definition>int lsst::demo::Box::_width</definition>
+        <argsstring></argsstring>
+        <name>_width</name>
+        <qualifiedname>lsst::demo::Box::_width</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="lsst/demo/Box.h" line="29" column="9" bodyfile="lsst/demo/Box.h" bodystart="29" bodyend="-1"/>
+      </memberdef>
+    </sectiondef>
+    <sectiondef kind="public-func">
+      <memberdef kind="function" id="classlsst_1_1demo_1_1_box_1aae33faf1d7b560364d0cc306c4033846" prot="public" static="no" const="no" explicit="yes" inline="no" virt="non-virtual">
+        <type></type>
+        <definition>lsst::demo::Box::Box</definition>
+        <argsstring>(int width)</argsstring>
+        <name>Box</name>
+        <qualifiedname>lsst::demo::Box::Box</qualifiedname>
+        <param>
+          <type>int</type>
+          <declname>width</declname>
+        </param>
+        <briefdescription>
+<para>Construct a box with a width. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="lsst/demo/Box.h" line="17" column="14"/>
+      </memberdef>
+      <memberdef kind="function" id="classlsst_1_1demo_1_1_box_1a81036d6a74000baeb6768eaab4061c3f" prot="public" static="no" const="yes" explicit="no" inline="no" virt="non-virtual">
+        <type>int</type>
+        <definition>int lsst::demo::Box::getWidth</definition>
+        <argsstring>() const</argsstring>
+        <name>getWidth</name>
+        <qualifiedname>lsst::demo::Box::getWidth</qualifiedname>
+        <briefdescription>
+<para>Width of the box. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="lsst/demo/Box.h" line="20" column="9"/>
+      </memberdef>
+      <memberdef kind="function" id="classlsst_1_1demo_1_1_box_1a50597f04e0c8c1f26b4d61df8e87e714" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void lsst::demo::Box::undocumented</definition>
+        <argsstring>()</argsstring>
+        <name>undocumented</name>
+        <qualifiedname>lsst::demo::Box::undocumented</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="lsst/demo/Box.h" line="22" column="10"/>
+      </memberdef>
+    </sectiondef>
+    <sectiondef kind="protected-func">
+      <memberdef kind="function" id="classlsst_1_1demo_1_1_box_1a7bec94cc3db9a331da3f74708b23dc0d" prot="protected" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void lsst::demo::Box::setWidth</definition>
+        <argsstring>(int width)</argsstring>
+        <name>setWidth</name>
+        <qualifiedname>lsst::demo::Box::setWidth</qualifiedname>
+        <param>
+          <type>int</type>
+          <declname>width</declname>
+        </param>
+        <briefdescription>
+<para>Set the width. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="lsst/demo/Box.h" line="26" column="10"/>
+      </memberdef>
+    </sectiondef>
+    <sectiondef kind="related">
+      <memberdef kind="function" id="classlsst_1_1demo_1_1_box_1aae26e9846790fbf02cb21e772349dc29" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>bool</type>
+        <definition>bool operator==</definition>
+        <argsstring>(Box const &amp;a, Box const &amp;b)</argsstring>
+        <name>operator==</name>
+        <qualifiedname>lsst::demo::Box::operator==</qualifiedname>
+        <param>
+          <type><ref refid="classlsst_1_1demo_1_1_box" kindref="compound">Box</ref> const &amp;</type>
+          <declname>a</declname>
+        </param>
+        <param>
+          <type><ref refid="classlsst_1_1demo_1_1_box" kindref="compound">Box</ref> const &amp;</type>
+          <declname>b</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+<para>Whether two boxes have the same width. </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="lsst/demo/Box.h" line="37" column="6" declfile="lsst/demo/Box.h" declline="37" declcolumn="6"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+<para>An integer box. </para>
+    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+    <inheritancegraph>
+      <node id="1">
+        <label>lsst::demo::Box</label>
+        <link refid="classlsst_1_1demo_1_1_box"/>
+      </node>
+      <node id="2">
+        <label>lsst::demo::LabeledBox</label>
+        <link refid="classlsst_1_1demo_1_1_labeled_box"/>
+        <childnode refid="1" relation="public-inheritance">
+        </childnode>
+      </node>
+    </inheritancegraph>
+    <location file="lsst/demo/Box.h" line="9" column="1" bodyfile="lsst/demo/Box.h" bodystart="9" bodyend="30"/>
+    <listofallmembers>
+      <member refid="classlsst_1_1demo_1_1_box_1a66bab134d49cc3a5c079af0943a4f9be" prot="private" virt="non-virtual"><scope>lsst::demo::Box</scope><name>_width</name></member>
+      <member refid="classlsst_1_1demo_1_1_box_1aae33faf1d7b560364d0cc306c4033846" prot="public" virt="non-virtual"><scope>lsst::demo::Box</scope><name>Box</name></member>
+      <member refid="classlsst_1_1demo_1_1_box_1a81036d6a74000baeb6768eaab4061c3f" prot="public" virt="non-virtual"><scope>lsst::demo::Box</scope><name>getWidth</name></member>
+      <member refid="classlsst_1_1demo_1_1_box_1aae26e9846790fbf02cb21e772349dc29" prot="public" virt="non-virtual"><scope>lsst::demo::Box</scope><name>operator==</name></member>
+      <member refid="classlsst_1_1demo_1_1_box_1a7bec94cc3db9a331da3f74708b23dc0d" prot="protected" virt="non-virtual"><scope>lsst::demo::Box</scope><name>setWidth</name></member>
+      <member refid="classlsst_1_1demo_1_1_box_1a50597f04e0c8c1f26b4d61df8e87e714" prot="public" virt="non-virtual"><scope>lsst::demo::Box</scope><name>undocumented</name></member>
+    </listofallmembers>
+  </compounddef>
+</doxygen>

@@ -4,12 +4,14 @@ __all__ = ("build_stack_docs",)
 
 import logging
 import os
+import shutil
 from pathlib import Path
 
 from ._doxygen import (
     DoxygenConfiguration,
     get_doxygen_default_conf_path,
     preprocess_package_doxygen_conf,
+    relocate_package_mainpage,
     render_doxygen_mainpage,
     run_doxygen,
 )
@@ -18,6 +20,7 @@ from ._pkgdiscovery import (
     Package,
     discover_setup_packages,
     find_package_docs,
+    find_package_doxygen,
     find_table_file,
     list_packages_in_eups_table,
 )
@@ -38,6 +41,7 @@ def build_stack_docs(
     skip_doxygen_packages: list[str] | None = None,
     warning_is_error: bool = False,
     nitpicky: bool = False,
+    job_count: int | str = 1,
 ) -> int:
     """Build stack Sphinx documentation (main entrypoint).
 
@@ -82,6 +86,8 @@ def build_stack_docs(
     nitpicky
         If ``True``, run Sphinx in "nitpicky" mode that generates warnings
         for more things like unresolved links.
+    job_count
+        Number of parallel Sphinx processes, or ``"auto"`` to use all cores.
 
     Returns
     -------
@@ -165,13 +171,37 @@ def build_stack_docs(
         doxygen_xml_dir = doxygen_build_dir / "xml"
         os.makedirs(doxygen_xml_dir, exist_ok=True)
         doxygen_conf = DoxygenConfiguration()
-        doxygen_packages = set(packages.keys())
+
+        # Doxygen covers every set up package with a Doxygen configuration,
+        # including implicit dependencies (like cpputils or sphgeom) and
+        # packages without Sphinx content (no manifest.yaml).
+        all_set_up_packages = discover_setup_packages()
+        doxygen_package_metadata: dict[str, Package] = {}
+        for package_name, package_info in all_set_up_packages.items():
+            if package_name in packages:
+                doxygen_package_metadata[package_name] = packages[package_name]
+            elif (package := find_package_doxygen(package_info["dir"])) is not None:
+                doxygen_package_metadata[package_name] = package
+        distrib_version: str | None = None
+        if "lsst_distrib" in all_set_up_packages:
+            distrib_version = all_set_up_packages["lsst_distrib"]["version"]
+            doxygen_conf.project_number = distrib_version
+
+        doxygen_packages = set(doxygen_package_metadata.keys())
         if select_doxygen_packages is not None and len(select_doxygen_packages) > 0:
             doxygen_packages.intersection_update(select_doxygen_packages)
         if skip_doxygen_packages is not None and len(skip_doxygen_packages) > 0:
             doxygen_packages.difference_update(skip_doxygen_packages)
-        for package_name in doxygen_packages:
-            package = packages[package_name]
+
+        # Package mainpages are rewritten as regular pages in this directory
+        mainpages_dir = doxygen_build_dir / "mainpages"
+        if mainpages_dir.is_dir():
+            shutil.rmtree(mainpages_dir)
+        built_doxygen_packages: list[str] = []
+        mainpage_names: list[str] = []
+
+        for package_name in sorted(doxygen_packages):
+            package = doxygen_package_metadata[package_name]
             if package.doxygen_conf_path and not prefer_doxygen_conf_in:
                 # Use a doxygen.conf file that is already preprocessed by
                 # sconsUtils
@@ -180,10 +210,12 @@ def build_stack_docs(
                     root_dir=package.doxygen_conf_path.parent,
                 )
             elif package.doxygen_conf_in_path:
-                # Fall back to the doxygen.conf.in template file
+                # Fall back to the doxygen.conf.in template file. Its relative
+                # paths are relative to the package root, where sconsUtils
+                # runs Doxygen.
                 package_doxygen_conf = DoxygenConfiguration.from_doxygen_conf(
                     conf_text=package.doxygen_conf_in_path.read_text(),
-                    root_dir=package.doxygen_conf_in_path.parent,
+                    root_dir=package.root_dir,
                 )
                 # Add input paths for C++ source directories that are absent
                 # in a doxygen.conf.in template
@@ -193,30 +225,39 @@ def build_stack_docs(
                 # No Doxygen configuration for this package
                 continue
 
+            if relocate_package_mainpage(
+                conf=package_doxygen_conf,
+                package_name=package_name,
+                package=package,
+                output_dir=mainpages_dir,
+            ):
+                mainpage_names.append(package_name)
+            built_doxygen_packages.append(package_name)
+
             # Append package's configurations to the root configuration
             doxygen_conf += package_doxygen_conf
 
         # Add the mainpage.dox to the build
-        mainpage = render_doxygen_mainpage()
+        mainpage = render_doxygen_mainpage(
+            package_names=built_doxygen_packages,
+            mainpage_names=mainpage_names,
+            distrib_version=distrib_version,
+        )
         mainpage_path = doxygen_build_dir / "mainpage.dox"
         mainpage_path.write_text(mainpage)
         doxygen_conf.inputs.append(mainpage_path)
 
-        # General configuration of outputs and paths
+        # General configuration of outputs and paths. The C++ API reference
+        # is rendered by Sphinx from the XML (lsst.sphinxutils.ext.cppapi),
+        # so Doxygen's own HTML isn't needed.
         doxygen_conf.xml_output = doxygen_xml_dir
         doxygen_conf.tagfile = doxygen_build_dir / "doxygen.tag"
-        doxygen_conf.generate_html = True
+        doxygen_conf.generate_html = False
         doxygen_conf.output_directory = doxygen_build_dir
-        doxygen_conf.html_output = doxygen_build_dir / "html" / "cpp-api"
         if doxygen_conf_defaults_path is not None:
             doxygen_conf.include_paths.append(doxygen_conf_defaults_path)
         else:
             doxygen_conf.include_paths.append(get_doxygen_default_conf_path())
-
-        # Pre-create the html/cpp-api directory since Doxygen can't; we want
-        # this directory structure to let Sphinx copy the entirety of cpp-api
-        # to the output directory.
-        os.makedirs(doxygen_conf.html_output, exist_ok=True)
 
         if enable_doxygen:
             run_doxygen(conf=doxygen_conf, root_dir=doxygen_build_dir)
@@ -229,6 +270,7 @@ def build_stack_docs(
     if enable_sphinx:
         return run_sphinx(
             root_project_dir,
+            job_count=job_count,
             warnings_as_errors=warning_is_error,
             nitpicky=nitpicky,
         )
