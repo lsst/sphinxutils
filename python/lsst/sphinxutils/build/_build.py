@@ -180,8 +180,8 @@ def build_stack_docs(
         for package_name, package_info in all_set_up_packages.items():
             if package_name in packages:
                 doxygen_package_metadata[package_name] = packages[package_name]
-            elif (package := find_package_doxygen(package_info["dir"])) is not None:
-                doxygen_package_metadata[package_name] = package
+            elif (doxygen_package := find_package_doxygen(package_info["dir"])) is not None:
+                doxygen_package_metadata[package_name] = doxygen_package
         distrib_version: str | None = None
         if "lsst_distrib" in all_set_up_packages:
             distrib_version = all_set_up_packages["lsst_distrib"]["version"]

@@ -10,14 +10,15 @@ from __future__ import annotations
 import copy
 import shutil
 from collections.abc import Callable
+from io import StringIO
 from pathlib import Path
-from typing import IO
 from xml.etree import ElementTree
 
 import pytest
 from bs4 import BeautifulSoup
 from sphinx.application import Sphinx
 from sphinx.domains.cpp import CPPDomain
+from sphinx.testing.util import SphinxTestApp
 
 from lsst.sphinxutils.ext.cppapi._domain import CppApiDomain
 from lsst.sphinxutils.ext.cppapi._model import (
@@ -193,7 +194,7 @@ def test_class_page_names_case_insensitive(tmp_path: Path) -> None:
 
 
 @pytest.mark.sphinx("html", testroot="cppapi")
-def test_cppapi_site(app: Sphinx, status: IO[str], warning: IO[str]) -> None:
+def test_cppapi_site(app: Sphinx, status: StringIO, warning: StringIO) -> None:
     """Build the test site and check the rendered C++ API reference."""
     app.build()
     warnings = warning.getvalue()
@@ -246,7 +247,9 @@ def test_cppapi_site(app: Sphinx, status: IO[str], warning: IO[str]) -> None:
     assert "cpp-api/lsst/demo/index.html#cpp-api-lsst-demo" in hrefs
 
 
-def test_cppapi_repeated_members(make_app: Callable[..., Sphinx], rootdir: Path, tmp_path: Path) -> None:
+def test_cppapi_repeated_members(
+    make_app: Callable[..., SphinxTestApp], rootdir: Path, tmp_path: Path
+) -> None:
     """Members that Doxygen defines more than once are rendered once."""
     srcdir = tmp_path / "cppapi"
     shutil.copytree(rootdir / "test-cppapi", srcdir)
@@ -254,12 +257,14 @@ def test_cppapi_repeated_members(make_app: Callable[..., Sphinx], rootdir: Path,
     box_xml = ElementTree.parse(box_path)
     sectiondef = box_xml.find("compounddef/sectiondef[@kind='public-func']")
     assert sectiondef is not None
-    sectiondef.append(copy.deepcopy(sectiondef.find("memberdef")))
+    memberdef = sectiondef.find("memberdef")
+    assert memberdef is not None
+    sectiondef.append(copy.deepcopy(memberdef))
     box_xml.write(box_path)
 
     app = make_app("html", srcdir=srcdir)
     app.build()
-    assert "Duplicate C++ declaration" not in app._warning.getvalue()
+    assert "Duplicate C++ declaration" not in app.warning.getvalue()
     box = BeautifulSoup((Path(app.outdir) / "cpp-api/lsst/demo/Box.html").read_text(), "html.parser")
     ids = [tag["id"] for tag in box.select("dt[id]")]
     assert ids.count("_CPPv4N4lsst4demo3Box3BoxEi") == 1
@@ -267,7 +272,7 @@ def test_cppapi_repeated_members(make_app: Callable[..., Sphinx], rootdir: Path,
 
 @pytest.mark.parametrize("fixed", [True, False])
 def test_parallel_redeclarations(
-    make_app: Callable[..., Sphinx],
+    make_app: Callable[..., SphinxTestApp],
     rootdir: Path,
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
@@ -300,7 +305,7 @@ def test_parallel_redeclarations(
         assert len(redeclarations) > len(docnames)
 
 
-def test_cppapi_python_bases(make_app: Callable[..., Sphinx], rootdir: Path, tmp_path: Path) -> None:
+def test_cppapi_python_bases(make_app: Callable[..., SphinxTestApp], rootdir: Path, tmp_path: Path) -> None:
     """Base classes that Doxygen resolves to Python classes get their C++
     name back, and Python subclasses are left out.
     """
@@ -332,7 +337,7 @@ def test_cppapi_python_bases(make_app: Callable[..., Sphinx], rootdir: Path, tmp
 
     app = make_app("html", srcdir=srcdir)
     app.build()
-    assert "WARNING" not in app._warning.getvalue(), app._warning.getvalue()
+    assert "WARNING" not in app.warning.getvalue(), app.warning.getvalue()
     outdir = Path(app.outdir) / "cpp-api/lsst/demo"
     labeled_box_html = BeautifulSoup((outdir / "LabeledBox.html").read_text(), "html.parser")
     signature = labeled_box_html.select_one("dt#_CPPv4N4lsst4demo10LabeledBoxE")

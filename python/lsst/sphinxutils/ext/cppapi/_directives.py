@@ -24,6 +24,8 @@ from docutils.parsers.rst.directives import unchanged_required
 from ._model import documented_namespace_members
 
 if TYPE_CHECKING:
+    from breathe.directives.class_like import DoxClassOptions
+    from breathe.directives.content_block import DoxContentBlockOptions
     from breathe.project import ProjectOptions
     from docutils.nodes import Node
 
@@ -156,7 +158,7 @@ class CppApiNamespaceDirective(_CppApiDirective, DoxygenNamespaceDirective):
         # IDs of the documented members, by namespace ID
         self._documented_ids: dict[str, set[str]] = {}
         self.options.update({"members": None, "undoc-members": None})
-        return create_render_filter(self.app, "namespace", self.options)  # type: ignore[arg-type]
+        return create_render_filter(self.app, "namespace", cast("DoxContentBlockOptions", self.options))
 
     def skip(self, nstack: filter.NodeStack) -> bool:
         if nstack.stack[0].tag in ("innerclass", "innernamespace"):
@@ -184,7 +186,7 @@ class CppApiClassDirective(_CppApiDirective, DoxygenClassDirective):
     """
 
     def make_filter(self) -> filter.DoxFilter:
-        return filter.create_class_filter(self.app, self.arguments[0], self.options)  # type: ignore[arg-type]
+        return filter.create_class_filter(self.app, self.arguments[0], cast("DoxClassOptions", self.options))
 
     def skip(self, nstack: filter.NodeStack) -> bool:
         return _is_foreign_class_member(nstack)
@@ -199,7 +201,7 @@ class CppApiStructDirective(_CppApiDirective, DoxygenStructDirective):
     """
 
     def make_filter(self) -> filter.DoxFilter:
-        return filter.create_class_filter(self.app, self.arguments[0], self.options)  # type: ignore[arg-type]
+        return filter.create_class_filter(self.app, self.arguments[0], cast("DoxClassOptions", self.options))
 
     def skip(self, nstack: filter.NodeStack) -> bool:
         return _is_foreign_class_member(nstack)
