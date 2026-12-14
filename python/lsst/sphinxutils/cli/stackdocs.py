@@ -136,7 +136,7 @@ def help(ctx: click.Context, topic: str | None, **kw: object) -> None:
         "Path to a Doxygen configuration file that provides defaults. This "
         "file is referenced by the finalized Doxygen configuration with the "
         "@INCLUDE_PATH tag. Defaults to a doxygen configuration built into "
-        "Documenteer."
+        "sphinxutils."
     ),
 )
 @click.option(
@@ -190,13 +190,22 @@ def build(
        each package is what defines the package and module documentation
        directories for each package.
 
-    3. Run a single, monolithic Sphinx build on the ``pipelines_lsst_io``
+    3. Runs a single Doxygen build on every set up package that has a
+       ``doc/doxygen.conf.in`` or ``doc/doxygen.conf`` file. Doxygen writes
+       XML to the ``_doxygen/xml`` directory, which the
+       ``lsst.sphinxutils.ext.cppapi`` Sphinx extension renders as the C++
+       API reference.
+
+    4. Runs a single, monolithic Sphinx build on the ``pipelines_lsst_io``
        repository and linked packages.
 
     By default, the build site is located in the ``_build/html`` directory
     of the ``pipelines_lsst_io`` repository.
 
-    To peek inside the build process, see the ``documenteer.stackdocs.build``
+    Set the ``DOXYGEN`` environment variable to use a doxygen executable
+    that isn't on the ``PATH``.
+
+    To peek inside the build process, see the ``lsst.sphinxutils.build``
     APIs.
     """
     root_project_dir = discover_conf_py_directory(ctx.obj["root_project_dir"])

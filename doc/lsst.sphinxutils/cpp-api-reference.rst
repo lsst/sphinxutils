@@ -1,0 +1,174 @@
+.. py:currentmodule:: lsst.sphinxutils
+
+.. _lsst.sphinxutils-cpp-api-reference:
+
+##############################
+Building the C++ API reference
+##############################
+
+The C++ API reference of the LSST Science Pipelines is part of the Sphinx site.
+``stack-docs build`` runs Doxygen on the set up packages to produce XML, and the ``lsst.sphinxutils.ext.cppapi`` Sphinx extension turns that XML into a page for each C++ namespace and class.
+Because these pages are rendered by Sphinx, with `Breathe <https://breathe.readthedocs.io>`_, they use the site's theme and search, and C++ symbols can be cross-referenced from any page.
+
+.. _lsst.sphinxutils-cpp-api-doxygen:
+
+How stack-docs runs Doxygen
+===========================
+
+``stack-docs build`` runs a single Doxygen build for the whole stack before it runs Sphinx.
+
+Which packages are included
+---------------------------
+
+Doxygen covers every set up EUPS package with a ``doc/doxygen.conf`` or ``doc/doxygen.conf.in`` file.
+This includes packages that don't have Sphinx documentation (no ``doc/manifest.yaml``) and packages that are only implicit dependencies of the documentation build, such as ``cpputils`` or ``sphgeom``.
+
+Use ``--dox`` to build only the listed packages, and ``--skip-dox`` to leave packages out:
+
+.. code-block:: sh
+
+   stack-docs build --dox afw --dox geom
+   stack-docs build --skip-dox ip_isr
+
+If ``lsst_distrib`` is set up, its version is used as the Doxygen project number and is shown on the Doxygen mainpage.
+
+Package configuration
+---------------------
+
+By default, ``stack-docs build`` reads each package's ``doxygen.conf.in`` template (``--use-doxygen-conf-in``).
+Relative paths in the template are resolved from the package's root directory, which is where sconsUtils runs Doxygen.
+With ``--use-doxygen-conf``, the ``doxygen.conf`` files that sconsUtils has already generated are used instead.
+
+As sconsUtils does, the package's ``doc``, ``include``, ``python``, and ``src`` directories are Doxygen inputs, and files matching ``*.h``, ``*.cc``, ``*.py``, and ``*.dox`` are read from them.
+The Sphinx content of the ``doc`` directory (``conf.py``, the module and package documentation directories, ``_static``, and build products like ``_build``, ``html``, and ``xml``) is excluded.
+
+These tags in a package's configuration are merged into the stack-wide build:
+
+- ``INPUT``
+- ``EXCLUDE``
+- ``EXCLUDE_PATTERNS``
+- ``EXCLUDE_SYMBOLS``
+- ``IMAGE_PATH``
+- ``EXAMPLE_PATH``
+- ``FILE_PATTERNS``
+
+``FILE_PATTERNS`` that a package adds, such as ``*.md``, only apply to that package's input directories.
+
+Wrappers in ``python/*.cc`` (pybind11 code, which Doxygen can't parse correctly) and Meson build directories (``build-*``, which have copies of headers) are always excluded.
+
+Package mainpages
+-----------------
+
+A Doxygen build can only have one ``\mainpage``.
+If a ``.dox`` file in a package's ``doc`` directory has a ``\mainpage`` command, a copy of the file is built instead, where ``\mainpage`` becomes ``\page <package>``, with the package's EUPS name.
+The stack-wide mainpage, which ``stack-docs build`` generates, lists the C++ namespaces of the packages in the build and links to these pages.
+
+Doxygen outputs
+---------------
+
+Doxygen writes its XML to ``_doxygen/xml`` and a tag file to ``_doxygen/doxygen.tag`` in the root documentation project (``pipelines_lsst_io``).
+Doxygen's own HTML output isn't generated, because Sphinx renders the C++ API reference.
+
+Set the ``DOXYGEN`` environment variable to the path of a ``doxygen`` executable to use one that isn't on the ``PATH``:
+
+.. code-block:: sh
+
+   DOXYGEN=/opt/doxygen/bin/doxygen stack-docs build
+
+Use ``--disable-doxygen`` to skip running Doxygen, and reuse the XML of a previous build.
+
+.. _lsst.sphinxutils-cpp-api-extension:
+
+Rendering the reference with Sphinx
+===================================
+
+Enable the extension in the ``conf.py`` file of the root documentation project and link to the reference's home page from a toctree:
+
+.. code-block:: python
+   :caption: conf.py
+
+   extensions.append("lsst.sphinxutils.ext.cppapi")
+
+.. code-block:: rst
+   :caption: index.rst
+
+   .. toctree::
+
+      cpp-api/index
+
+When the Sphinx build starts, the extension writes these pages into the ``cpp-api`` directory:
+
+- ``cpp-api/index``: the home page, with a table of all namespaces.
+- ``cpp-api/hierarchy``: the trees of classes that have subclasses.
+- A page for each namespace, such as ``cpp-api/lsst/afw/table/index``, with its functions, type aliases, enums, and variables, and tables of its inner namespaces and classes.
+- A page for each class, struct, and union, such as ``cpp-api/lsst/geom/Box2I``, with the header that declares it and its public and protected members.
+
+Pages are only rewritten when their content changes, so Sphinx doesn't re-read unchanged pages, and pages of namespaces and classes that are no longer in the XML are deleted.
+``stack-docs clean`` removes the whole ``cpp-api`` directory.
+
+If the Doxygen XML isn't found, the extension logs a warning, and the home page says that the C++ API reference isn't available in the build.
+
+Cross-referencing C++ APIs
+--------------------------
+
+C++ symbols are in Sphinx's C++ domain, so they can be referenced with the ``cpp`` roles from any page:
+
+.. code-block:: rst
+
+   See :cpp:class:`lsst::geom::Box2I` and :cpp:func:`lsst::afw::table::makeMergedSchema`.
+
+Each namespace page has a label named after the namespace, such as ``cpp-api-lsst-afw-table`` for ``lsst::afw::table``:
+
+.. code-block:: rst
+
+   See the :ref:`lsst::afw::table <cpp-api-lsst-afw-table>` namespace.
+
+Parallel builds
+---------------
+
+The C++ API reference has many pages, so it's faster to build the site with parallel Sphinx processes.
+Use ``-j`` (``--jobs``) with a number of processes, or ``auto`` to use all cores:
+
+.. code-block:: sh
+
+   stack-docs build -j auto
+
+The extension replaces Sphinx's C++ domain with one that fixes how the C++ symbols from parallel processes are merged.
+Without this fix, the symbols that are declared more than once grow with each merge and can make parallel builds slow and run out of memory.
+
+Configuration
+-------------
+
+``cppapi_xml_dir``
+   Doxygen XML directory, relative to the Sphinx source directory.
+   Default: ``"_doxygen/xml"``, where ``stack-docs build`` puts it.
+
+``cppapi_output_dir``
+   Directory for the generated pages, relative to the Sphinx source directory.
+   Default: ``"cpp-api"``.
+   Link to ``<cppapi_output_dir>/index`` from a toctree.
+
+``cppapi_root_namespaces``
+   Top-level namespaces in the reference.
+   Default: ``["lsst", "ast"]``.
+
+``cppapi_exclude_patterns``
+   Regular expressions for fully-qualified names of namespaces and classes to leave out, along with everything inside them.
+   Default: ``detail``, ``details``, and ``impl`` namespaces, and names that start with ``_``.
+
+What the reference leaves out
+-----------------------------
+
+Doxygen's XML has content that doesn't belong in a C++ API reference, or that it duplicates.
+The extension leaves out:
+
+- Python classes and docstrings, which Doxygen reads from the ``python`` directories.
+  Python APIs are documented by each module's Python API reference.
+- Explicit template instantiations, which Doxygen documents as functions.
+- Members that Doxygen copies from a class template into its specializations.
+- Members that Doxygen defines more than once, when it reads the same header through two paths.
+- Related functions (``\relates``) in class pages.
+  They're documented in their namespace, which is their C++ scope.
+
+Doxygen sometimes resolves a C++ base class to a Python class with the same name, such as ``Region`` in ``lsst::sphgeom``.
+These base classes are shown with their C++ name, and Python subclasses aren't shown.
