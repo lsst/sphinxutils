@@ -30,7 +30,7 @@ Use ``--dox`` to build only the listed packages, and ``--skip-dox`` to leave pac
    stack-docs build --dox afw --dox geom
    stack-docs build --skip-dox ip_isr
 
-If ``lsst_distrib`` is set up, its version is used as the Doxygen project number and is shown on the Doxygen mainpage.
+If ``lsst_distrib`` is set up, its version is used as the Doxygen project number.
 
 Package configuration
 ---------------------
@@ -39,8 +39,8 @@ By default, ``stack-docs build`` reads each package's ``doxygen.conf.in`` templa
 Relative paths in the template are resolved from the package's root directory, which is where sconsUtils runs Doxygen.
 With ``--use-doxygen-conf``, the ``doxygen.conf`` files that sconsUtils has already generated are used instead.
 
-As sconsUtils does, the package's ``doc``, ``include``, ``python``, and ``src`` directories are Doxygen inputs, and files matching ``*.h``, ``*.cc``, ``*.py``, and ``*.dox`` are read from them.
-The Sphinx content of the ``doc`` directory (``conf.py``, the module and package documentation directories, ``_static``, and build products like ``_build``, ``html``, and ``xml``) is excluded.
+The package's ``include``, ``python``, and ``src`` directories are Doxygen inputs, and files matching ``*.h``, ``*.cc``, and ``*.py`` are read from them.
+Doxygen only documents the C++ APIs, so the ``doc`` directory isn't an input, unlike in the Doxygen builds of sconsUtils: all of a package's documentation pages, including the ones about its C++ APIs, are written for Sphinx (see :ref:`lsst.sphinxutils-cpp-api-sphinxref`).
 
 These tags in a package's configuration are merged into the stack-wide build:
 
@@ -56,18 +56,12 @@ These tags in a package's configuration are merged into the stack-wide build:
 
 Wrappers in ``python/*.cc`` (pybind11 code, which Doxygen can't parse correctly) and Meson build directories (``build-*``, which have copies of headers) are always excluded.
 
-Package mainpages
------------------
-
-A Doxygen build can only have one ``\mainpage``.
-If a ``.dox`` file in a package's ``doc`` directory has a ``\mainpage`` command, a copy of the file is built instead, where ``\mainpage`` becomes ``\page <package>``, with the package's EUPS name.
-The stack-wide mainpage, which ``stack-docs build`` generates, lists the C++ namespaces of the packages in the build and links to these pages.
-
 Doxygen outputs
 ---------------
 
 Doxygen writes its XML to ``_doxygen/xml`` and a tag file to ``_doxygen/doxygen.tag`` in the root documentation project (``pipelines_lsst_io``).
 Doxygen's own HTML output isn't generated, because Sphinx renders the C++ API reference.
+The XML directory is emptied before Doxygen runs, so that it doesn't keep the XML of namespaces, classes, or pages that a previous build had.
 
 Set the ``DOXYGEN`` environment variable to the path of a ``doxygen`` executable to use one that isn't on the ``PATH``:
 
@@ -122,6 +116,29 @@ Each namespace page has a label named after the namespace, such as ``cpp-api-lss
 .. code-block:: rst
 
    See the :ref:`lsst::afw::table <cpp-api-lsst-afw-table>` namespace.
+
+.. _lsst.sphinxutils-cpp-api-sphinxref:
+
+Linking to Sphinx pages from C++ documentation
+----------------------------------------------
+
+Documentation that isn't about a single C++ API, such as an overview of a package or a tutorial, is written as a Sphinx page in the package's ``doc`` directory, not as a Doxygen page.
+Doxygen's ``\ref`` command can't link to these pages.
+Instead, use the ``@sphinxref`` alias, which the stack-wide Doxygen configuration defines, with the label of a section of a Sphinx page:
+
+.. code-block:: cpp
+
+   /**
+    * A table schema.
+    *
+    * See @sphinxref{lsst.afw.table-field-names} for the conventions of field names,
+    * and @sphinxref{lsst.afw.table-field-names,the field name conventions} for a link with its own text.
+    */
+
+``@sphinxref{label}`` is rendered like ``:ref:`label``` (with the title of the label's section) and ``@sphinxref{label,text}`` like ``:ref:`text <label>```.
+Escape commas in the link text as ``\,``.
+The alias writes a link to a ``sphinx:<label>`` URL, which the ``lsst.sphinxutils.ext.cppapi`` extension turns into a reference to the label, so it only makes sense in the C++ API reference.
+A link to a label that doesn't exist is reported as a warning.
 
 Parallel builds
 ---------------

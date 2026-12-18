@@ -7,6 +7,10 @@ site: it uses the site's theme and search, and C++ symbols can be referenced
 with roles like ``:cpp:class:``. Namespace pages have labels like
 ``cpp-api-lsst-afw-table`` for ``:ref:``.
 
+C++ documentation can link to labels of Sphinx pages with the
+``@sphinxref`` Doxygen alias, which writes links to ``sphinx:<label>`` URLs;
+the extension turns them into references to the labels.
+
 The extension replaces Sphinx's C++ domain with one that fixes how the
 results of parallel builds are merged (see `CppApiDomain`).
 
@@ -41,6 +45,7 @@ from sphinx.util.logging import getLogger
 from ...version import __version__
 from ._directives import CppApiClassDirective, CppApiNamespaceDirective, CppApiStructDirective
 from ._domain import CppApiDomain
+from ._links import resolve_sphinx_links
 from ._model import load_cpp_api
 from ._writer import write_cpp_api
 
@@ -125,6 +130,7 @@ def setup(app: Sphinx) -> ExtensionMetadata:
     # configuration values exist.
     app.connect("config-inited", configure_breathe, priority=900)
     app.connect("builder-inited", generate_pages)
+    app.connect("doctree-read", resolve_sphinx_links)
 
     app.add_directive("cppapi-namespace", CppApiNamespaceDirective)
     app.add_directive("cppapi-class", CppApiClassDirective)

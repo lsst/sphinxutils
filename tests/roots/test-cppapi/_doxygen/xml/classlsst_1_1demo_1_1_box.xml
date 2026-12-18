@@ -48,7 +48,7 @@
         <name>getWidth</name>
         <qualifiedname>lsst::demo::Box::getWidth</qualifiedname>
         <briefdescription>
-<para>Width of the box. </para>
+<para>Width of the box (see <ulink url="sphinx:demo-widths">demo-widths</ulink> and <ulink url="sphinx:demo-widths">its conventions</ulink>). </para>
         </briefdescription>
         <detaileddescription>
         </detaileddescription>

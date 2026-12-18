@@ -11,8 +11,6 @@ from ._doxygen import (
     DoxygenConfiguration,
     get_doxygen_default_conf_path,
     preprocess_package_doxygen_conf,
-    relocate_package_mainpage,
-    render_doxygen_mainpage,
     run_doxygen,
 )
 from ._pkgdiscovery import (
@@ -182,23 +180,14 @@ def build_stack_docs(
                 doxygen_package_metadata[package_name] = packages[package_name]
             elif (doxygen_package := find_package_doxygen(package_info["dir"])) is not None:
                 doxygen_package_metadata[package_name] = doxygen_package
-        distrib_version: str | None = None
         if "lsst_distrib" in all_set_up_packages:
-            distrib_version = all_set_up_packages["lsst_distrib"]["version"]
-            doxygen_conf.project_number = distrib_version
+            doxygen_conf.project_number = all_set_up_packages["lsst_distrib"]["version"]
 
         doxygen_packages = set(doxygen_package_metadata.keys())
         if select_doxygen_packages is not None and len(select_doxygen_packages) > 0:
             doxygen_packages.intersection_update(select_doxygen_packages)
         if skip_doxygen_packages is not None and len(skip_doxygen_packages) > 0:
             doxygen_packages.difference_update(skip_doxygen_packages)
-
-        # Package mainpages are rewritten as regular pages in this directory
-        mainpages_dir = doxygen_build_dir / "mainpages"
-        if mainpages_dir.is_dir():
-            shutil.rmtree(mainpages_dir)
-        built_doxygen_packages: list[str] = []
-        mainpage_names: list[str] = []
 
         for package_name in sorted(doxygen_packages):
             package = doxygen_package_metadata[package_name]
@@ -225,27 +214,8 @@ def build_stack_docs(
                 # No Doxygen configuration for this package
                 continue
 
-            if relocate_package_mainpage(
-                conf=package_doxygen_conf,
-                package_name=package_name,
-                package=package,
-                output_dir=mainpages_dir,
-            ):
-                mainpage_names.append(package_name)
-            built_doxygen_packages.append(package_name)
-
             # Append package's configurations to the root configuration
             doxygen_conf += package_doxygen_conf
-
-        # Add the mainpage.dox to the build
-        mainpage = render_doxygen_mainpage(
-            package_names=built_doxygen_packages,
-            mainpage_names=mainpage_names,
-            distrib_version=distrib_version,
-        )
-        mainpage_path = doxygen_build_dir / "mainpage.dox"
-        mainpage_path.write_text(mainpage)
-        doxygen_conf.inputs.append(mainpage_path)
 
         # General configuration of outputs and paths. The C++ API reference
         # is rendered by Sphinx from the XML (lsst.sphinxutils.ext.cppapi),
@@ -260,6 +230,10 @@ def build_stack_docs(
             doxygen_conf.include_paths.append(get_doxygen_default_conf_path())
 
         if enable_doxygen:
+            # Doxygen doesn't delete the XML of compounds that no longer
+            # exist, such as pages of a previous build.
+            shutil.rmtree(doxygen_xml_dir)
+            doxygen_xml_dir.mkdir()
             run_doxygen(conf=doxygen_conf, root_dir=doxygen_build_dir)
         else:
             # Write the doxygen configuration for debugging

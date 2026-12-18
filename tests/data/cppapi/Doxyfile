@@ -10,3 +10,5 @@ GENERATE_XML = YES
 XML_PROGRAMLISTING = NO
 STRIP_FROM_PATH = include python src
 QUIET = YES
+ALIASES += "sphinxref{1}=<a href=\"sphinx:\1\">\1</a>"
+ALIASES += "sphinxref{2}=<a href=\"sphinx:\1\">\2</a>"

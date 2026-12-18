@@ -7,3 +7,10 @@ See :cpp:class:`lsst::demo::Box`, :cpp:func:`lsst::demo::add`, and the
 .. toctree::
 
    cpp-api/index
+
+.. _demo-widths:
+
+Box widths
+----------
+
+Widths of boxes are positive.

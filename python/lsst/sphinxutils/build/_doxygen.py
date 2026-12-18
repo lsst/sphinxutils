@@ -7,8 +7,6 @@ __all__ = [
     "get_cpp_reference_tagfile_path",
     "get_doxygen_default_conf_path",
     "preprocess_package_doxygen_conf",
-    "relocate_package_mainpage",
-    "render_doxygen_mainpage",
     "run_doxygen",
 ]
 
@@ -17,7 +15,6 @@ import itertools
 import logging
 import os
 import re
-import string
 import subprocess
 from collections.abc import Iterable
 from copy import deepcopy
@@ -59,22 +56,14 @@ _COMMENT_PATTERN = re.compile(r"^[ \t]*##")
 """Regular expression for comment lines in a Doxygen configuration file.
 """
 
-_MAINPAGE_PATTERN = re.compile(r"[\\@]mainpage\b[ \t]*(?P<title>[^\n]*)")
-"""Regular expression for the ``\\mainpage`` command in a Doxygen source file.
+_DEFAULT_FILE_PATTERNS = ("*.h", "*.cc", "*.py")
+"""File patterns matched in all input directories.
 """
 
-_DEFAULT_FILE_PATTERNS = ("*.h", "*.cc", "*.py", "*.dox")
-"""File patterns matched in all input directories (same as sconsUtils).
-"""
+_PACKAGE_INPUT_DIRNAMES = ("include", "python", "src")
+"""Package directories that are Doxygen inputs.
 
-_PACKAGE_INPUT_DIRNAMES = ("doc", "include", "python", "src")
-"""Package directories that are Doxygen inputs (same as sconsUtils).
-"""
-
-_DOC_EXCLUDED_NAMES = ("conf.py", "html", "xml", "_build", "_static")
-"""Names in a package's ``doc`` directory that aren't Doxygen inputs.
-
-These are the Sphinx configuration and the package's own build products.
+The ``doc`` directory isn't an input: it only has Sphinx documentation.
 """
 
 
@@ -589,23 +578,16 @@ class EntryParsingError(RuntimeError):
 def preprocess_package_doxygen_conf(*, conf: DoxygenConfiguration, package: Package) -> None:
     """Preprocess a package's Doxygen configuration.
 
-    The package's ``doc``, ``include``, ``python``, and ``src`` directories
-    are added as inputs, like sconsUtils does when it builds a package's
-    ``doxygen.conf`` from ``doxygen.conf.in``.
+    The package's ``include``, ``python``, and ``src`` directories are added
+    as inputs. Unlike sconsUtils, the ``doc`` directory isn't an input,
+    because the documentation in it is written for Sphinx; Doxygen only
+    documents the C++ APIs.
     """
     input_dirs = [package.root_dir / p for p in _PACKAGE_INPUT_DIRNAMES]
     input_dirs = [p for p in input_dirs if p.is_dir()]
     for path in input_dirs:
         conf.inputs.append(path)
-        if path != package.doc_dir:
-            conf.strip_from_path.append(path)
-
-    # Exclude Sphinx content and build products from the doc directory.
-    if package.doc_dir.is_dir():
-        sphinx_dirs = {*package.package_dirs.values(), *package.module_dirs.values()}
-        for path in sorted(package.doc_dir.iterdir()):
-            if path.name in _DOC_EXCLUDED_NAMES or path in sphinx_dirs:
-                conf.excludes.append(path)
+        conf.strip_from_path.append(path)
 
     # File patterns that a package adds (such as *.md in sphgeom) apply only
     # to that package, so they're resolved to individual input files rather
@@ -620,50 +602,6 @@ def preprocess_package_doxygen_conf(*, conf: DoxygenConfiguration, package: Pack
                     conf.inputs.append(path)
 
 
-def relocate_package_mainpage(
-    *, conf: DoxygenConfiguration, package_name: str, package: Package, output_dir: Path
-) -> bool:
-    r"""Turn a package's ``\mainpage`` into a page named after the package.
-
-    A Doxygen build can only have one ``\mainpage``, so the ``.dox`` file in
-    the package's ``doc`` directory that has a ``\mainpage`` is excluded and
-    replaced with a copy, in ``output_dir``, where ``\mainpage`` is replaced
-    by ``\page <package_name>``.
-
-    Parameters
-    ----------
-    conf
-        The package's Doxygen configuration, which is modified.
-    package_name
-        Name of the EUPS package, which becomes the page name.
-    package
-        Package metadata.
-    output_dir
-        Directory where rewritten mainpage files are written.
-
-    Returns
-    -------
-    relocated
-        `True` if the package has a mainpage.
-    """
-    if not package.doc_dir.is_dir():
-        return False
-    for path in sorted(package.doc_dir.glob("*.dox")):
-        text = path.read_text()
-        match = _MAINPAGE_PATTERN.search(text)
-        if match is None:
-            continue
-        title = match.group("title").strip() or package_name
-        text = f"{text[: match.start()]}\\page {package_name} {title}{text[match.end() :]}"
-        output_path = output_dir / package_name / path.name
-        output_path.parent.mkdir(parents=True, exist_ok=True)
-        output_path.write_text(text)
-        conf.excludes.append(path)
-        conf.inputs.append(output_path)
-        return True
-    return False
-
-
 def get_doxygen_default_conf_path() -> Path:
     """Get the default Doxygen configuration path."""
     return Path(__file__).parent / "data" / "doxygen.defaults.conf"
@@ -672,37 +610,6 @@ def get_doxygen_default_conf_path() -> Path:
 def get_cpp_reference_tagfile_path() -> Path:
     """Get the path to the C++ reference tagfile."""
     return Path(__file__).parent / "data" / "cppreference-doxygen-web.tag.xml"
-
-
-def render_doxygen_mainpage(
-    *,
-    package_names: Iterable[str] = (),
-    mainpage_names: Iterable[str] = (),
-    distrib_version: str | None = None,
-) -> str:
-    """Render the Doxygen mainpage.
-
-    Parameters
-    ----------
-    package_names
-        Names of the EUPS packages in the Doxygen build. These are listed by
-        their C++ namespace (``coadd_utils`` is ``lsst::coadd::utils``), which
-        Doxygen links to the namespace documentation.
-    mainpage_names
-        Names of the pages created from package mainpages by
-        `relocate_package_mainpage`.
-    distrib_version
-        EUPS version of ``lsst_distrib``, if it is set up.
-    """
-    template_path = Path(__file__).parent / "data" / "mainpage.dox"
-    template = string.Template(template_path.read_text())
-    namespaces = sorted("lsst::" + name.replace("_", "::") for name in package_names)
-    distrib = "lsst_distrib" if distrib_version is None else f"lsst_distrib {distrib_version}"
-    return template.substitute(
-        distrib=distrib,
-        namespaces=", ".join(namespaces),
-        mainpages="\n".join(f"- \\subpage {name}" for name in sorted(mainpage_names)),
-    )
 
 
 def run_doxygen(*, conf: DoxygenConfiguration, root_dir: Path) -> int:

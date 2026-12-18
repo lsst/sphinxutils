@@ -234,6 +234,10 @@ def test_cppapi_site(app: Sphinx, status: StringIO, warning: StringIO) -> None:
     assert "_CPPv4N4lsst4demo3Box8setWidthEi" in box_ids  # protected
     assert not any("_width" in i for i in box_ids)  # private
     assert "#include <lsst/demo/Box.h>" in box.text
+    # @sphinxref links in the documentation are references to labels
+    widths = [a for a in box.select("a.reference.internal") if a["href"] == "../../../index.html#demo-widths"]
+    assert [a.text for a in widths] == ["Box widths", "its conventions"]
+    assert not box.select('a[href^="sphinx:"]')
 
     hierarchy = BeautifulSoup((outdir / "cpp-api/hierarchy.html").read_text(), "html.parser")
     links = [a.text for a in hierarchy.select("div.body li a")]

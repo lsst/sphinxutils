@@ -12,8 +12,6 @@ from lsst.sphinxutils.build._doxygen import (
     get_cpp_reference_tagfile_path,
     get_doxygen_default_conf_path,
     preprocess_package_doxygen_conf,
-    relocate_package_mainpage,
-    render_doxygen_mainpage,
 )
 from lsst.sphinxutils.build._pkgdiscovery import Package
 
@@ -119,6 +117,15 @@ def test_get_doxygen_default_conf_path() -> None:
     assert p.is_file()
 
 
+def test_sphinxref_alias() -> None:
+    """Test that the default configuration defines the @sphinxref alias,
+    which links to Sphinx labels from C++ documentation.
+    """
+    text = get_doxygen_default_conf_path().read_text()
+    assert r'"sphinxref{1}=<a href=\"sphinx:\1\">\1</a>"' in text
+    assert r'"sphinxref{2}=<a href=\"sphinx:\1\">\2</a>"' in text
+
+
 def test_get_cpp_reference_tagfile_path() -> None:
     """Test get_cpp_reference_tagfile_path."""
     p = get_cpp_reference_tagfile_path()
@@ -126,28 +133,15 @@ def test_get_cpp_reference_tagfile_path() -> None:
     assert p.is_file()
 
 
-def test_render_doxygen_mainpage() -> None:
-    """Test render_doxygen_mainpage."""
-    assert "\\mainpage" in render_doxygen_mainpage()
-
-    mainpage = render_doxygen_mainpage(
-        package_names=["coadd_utils", "afw"],
-        mainpage_names=["coadd_utils", "afw"],
-        distrib_version="g1234",
-    )
-    assert "lsst_distrib g1234" in mainpage
-    assert "lsst::afw, lsst::coadd::utils" in mainpage
-    assert "- \\subpage afw\n- \\subpage coadd_utils" in mainpage
-
-
 def _make_package(tmp_path: Path) -> Package:
     root = tmp_path / "pkg"
     for dirname in ("doc/html", "doc/lsst.pkg", "include", "src", "python", "tests"):
         (root / dirname).mkdir(parents=True)
     (root / "doc" / "conf.py").write_text("")
-    (root / "doc" / "main.dox").write_text("/**\n@mainpage lsst::pkg; a package\n\nText.\n*/\n")
-    (root / "doc" / "notes.md").write_text("# Notes\n")
-    (root / "doc" / "html" / "notes.md").write_text("# Built\n")
+    (root / "doc" / "notes.md").write_text("# Doc notes\n")
+    (root / "include" / "notes.md").write_text("# Notes\n")
+    (root / "include" / "detail").mkdir()
+    (root / "include" / "detail" / "notes.md").write_text("# Detail notes\n")
     package = Package(root_dir=root, doc_dir=root / "doc")
     package.module_dirs["lsst.pkg"] = root / "doc" / "lsst.pkg"
     return package
@@ -157,38 +151,23 @@ def test_preprocess_package_doxygen_conf(tmp_path: Path) -> None:
     """Test the inputs and excludes added for a package."""
     package = _make_package(tmp_path)
     doc_dir = package.doc_dir
+    root = package.root_dir
     conf = DoxygenConfiguration.from_doxygen_conf(
-        conf_text="FILE_PATTERNS += *.md\nEXAMPLE_PATH = examples\n", root_dir=package.root_dir
+        conf_text="FILE_PATTERNS += *.md\nEXAMPLE_PATH = examples\nEXCLUDE = include/detail\n",
+        root_dir=root,
     )
     preprocess_package_doxygen_conf(conf=conf, package=package)
 
-    root = package.root_dir
-    assert conf.inputs[:4] == [doc_dir, root / "include", root / "python", root / "src"]
+    # The doc directory only has Sphinx documentation
+    assert conf.inputs[:3] == [root / "include", root / "python", root / "src"]
+    assert doc_dir not in conf.inputs
     assert root / "tests" not in conf.inputs
-    assert doc_dir not in conf.strip_from_path
-    assert set(conf.excludes) == {doc_dir / "conf.py", doc_dir / "html", doc_dir / "lsst.pkg"}
-    assert conf.example_paths == [package.root_dir / "examples"]
+    assert conf.strip_from_path == conf.inputs[:3]
+    assert conf.excludes == [root / "include" / "detail"]
+    assert conf.example_paths == [root / "examples"]
     # Package file patterns become explicit inputs, outside excluded dirs
-    assert conf.file_patterns == ["*.h", "*.cc", "*.py", "*.dox"]
-    assert conf.inputs[4:] == [doc_dir / "notes.md"]
-
-
-def test_relocate_package_mainpage(tmp_path: Path) -> None:
-    """Test rewriting a package's mainpage as a named page."""
-    package = _make_package(tmp_path)
-    conf = DoxygenConfiguration()
-    output_dir = tmp_path / "mainpages"
-
-    assert relocate_package_mainpage(conf=conf, package_name="pkg", package=package, output_dir=output_dir)
-    relocated = output_dir / "pkg" / "main.dox"
-    assert "\\page pkg lsst::pkg; a package\n\nText." in relocated.read_text()
-    assert conf.excludes == [package.doc_dir / "main.dox"]
-    assert conf.inputs == [relocated]
-
-    (package.doc_dir / "main.dox").unlink()
-    assert not relocate_package_mainpage(
-        conf=DoxygenConfiguration(), package_name="pkg", package=package, output_dir=output_dir
-    )
+    assert conf.file_patterns == ["*.h", "*.cc", "*.py"]
+    assert conf.inputs[3:] == [root / "include" / "notes.md"]
 
 
 def test_include_path() -> None:

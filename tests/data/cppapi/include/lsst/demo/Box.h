@@ -16,7 +16,7 @@ public:
     /// Construct a box with a width.
     explicit Box(int width);
 
-    /// Width of the box.
+    /// Width of the box (see @sphinxref{demo-widths} and @sphinxref{demo-widths,its conventions}).
     int getWidth() const;
 
     void undocumented();
