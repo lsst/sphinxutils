@@ -26,7 +26,8 @@ def test_default_doxygenconfiguration() -> None:
     assert 'PROJECT_NAME = "LSST Applications"' in rendered
     assert "FILE_PATTERNS = *.h" in rendered
     assert "FILE_PATTERNS += *.cc" in rendered
-    assert "FILE_PATTERNS += *.py" in rendered
+    # Doxygen only documents the C++ APIs
+    assert "*.py" not in rendered
     # Empty PROJECT_NUMBER is omitted
     assert "PROJECT_NUMBER" not in rendered
     assert "TAGFILES = " in rendered
@@ -166,7 +167,7 @@ def test_preprocess_package_doxygen_conf(tmp_path: Path) -> None:
     assert conf.excludes == [root / "include" / "detail"]
     assert conf.example_paths == [root / "examples"]
     # Package file patterns become explicit inputs, outside excluded dirs
-    assert conf.file_patterns == ["*.h", "*.cc", "*.py"]
+    assert conf.file_patterns == ["*.h", "*.cc"]
     assert conf.inputs[3:] == [root / "include" / "notes.md"]
 
 

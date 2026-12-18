@@ -39,7 +39,8 @@ By default, ``stack-docs build`` reads each package's ``doxygen.conf.in`` templa
 Relative paths in the template are resolved from the package's root directory, which is where sconsUtils runs Doxygen.
 With ``--use-doxygen-conf``, the ``doxygen.conf`` files that sconsUtils has already generated are used instead.
 
-The package's ``include``, ``python``, and ``src`` directories are Doxygen inputs, and files matching ``*.h``, ``*.cc``, and ``*.py`` are read from them.
+The package's ``include``, ``python``, and ``src`` directories are Doxygen inputs, and files matching ``*.h`` and ``*.cc`` are read from them.
+Python files aren't read, because Python APIs are documented by each module's Python API reference; C++ files in the ``python`` directory, such as pybind11 helper headers, are.
 Doxygen only documents the C++ APIs, so the ``doc`` directory isn't an input, unlike in the Doxygen builds of sconsUtils: all of a package's documentation pages, including the ones about its C++ APIs, are written for Sphinx (see :ref:`lsst.sphinxutils-cpp-api-sphinxref`).
 
 These tags in a package's configuration are merged into the stack-wide build:
@@ -179,7 +180,7 @@ What the reference leaves out
 Doxygen's XML has content that doesn't belong in a C++ API reference, or that it duplicates.
 The extension leaves out:
 
-- Python classes and docstrings, which Doxygen reads from the ``python`` directories.
+- Python classes and docstrings, if Doxygen read Python files (``stack-docs build`` doesn't give it any).
   Python APIs are documented by each module's Python API reference.
 - Explicit template instantiations, which Doxygen documents as functions.
 - Members that Doxygen copies from a class template into its specializations.
@@ -187,5 +188,5 @@ The extension leaves out:
 - Related functions (``\relates``) in class pages.
   They're documented in their namespace, which is their C++ scope.
 
-Doxygen sometimes resolves a C++ base class to a Python class with the same name, such as ``Region`` in ``lsst::sphgeom``.
+When Doxygen reads Python files, it sometimes resolves a C++ base class to a Python class with the same name, such as ``Region`` in ``lsst::sphgeom``.
 These base classes are shown with their C++ name, and Python subclasses aren't shown.

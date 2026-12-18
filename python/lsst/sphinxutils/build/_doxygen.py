@@ -56,8 +56,12 @@ _COMMENT_PATTERN = re.compile(r"^[ \t]*##")
 """Regular expression for comment lines in a Doxygen configuration file.
 """
 
-_DEFAULT_FILE_PATTERNS = ("*.h", "*.cc", "*.py")
+_DEFAULT_FILE_PATTERNS = ("*.h", "*.cc")
 """File patterns matched in all input directories.
+
+Python files aren't read: Doxygen only documents the C++ APIs, and the
+Python APIs are documented by the Python API reference of each module. C++
+files in the ``python`` directory, such as pybind11 helper headers, are read.
 """
 
 _PACKAGE_INPUT_DIRNAMES = ("include", "python", "src")
