@@ -124,7 +124,10 @@ def help(ctx: click.Context, topic: str | None, **kw: object) -> None:
 )
 @click.option(
     "--use-doxygen-conf-in/--use-doxygen-conf",
-    help=("Use doxygen.conf.in files in packages rather than the sconsUtils-generated doxygen.conf files."),
+    help=(
+        "Use doxygen.conf.in files in packages rather than the doxygen.conf files that older "
+        "versions of sconsUtils generated."
+    ),
     default=True,
 )
 @click.option(

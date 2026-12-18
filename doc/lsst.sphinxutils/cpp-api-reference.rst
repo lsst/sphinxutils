@@ -36,12 +36,12 @@ Package configuration
 ---------------------
 
 By default, ``stack-docs build`` reads each package's ``doxygen.conf.in`` template (``--use-doxygen-conf-in``).
-Relative paths in the template are resolved from the package's root directory, which is where sconsUtils runs Doxygen.
-With ``--use-doxygen-conf``, the ``doxygen.conf`` files that sconsUtils has already generated are used instead.
+Relative paths in the template are resolved from the package's root directory.
+With ``--use-doxygen-conf``, the ``doxygen.conf`` files that older versions of sconsUtils generated in package builds are used instead, if they exist; current versions of sconsUtils don't run Doxygen.
 
 The package's ``include``, ``python``, and ``src`` directories are Doxygen inputs, and files matching ``*.h`` and ``*.cc`` are read from them.
 Python files aren't read, because Python APIs are documented by each module's Python API reference; C++ files in the ``python`` directory, such as pybind11 helper headers, are.
-Doxygen only documents the C++ APIs, so the ``doc`` directory isn't an input, unlike in the Doxygen builds of sconsUtils: all of a package's documentation pages, including the ones about its C++ APIs, are written for Sphinx (see :ref:`lsst.sphinxutils-cpp-api-sphinxref`).
+Doxygen only documents the C++ APIs, so the ``doc`` directory isn't an input: all of a package's documentation pages, including the ones about its C++ APIs, are written for Sphinx (see :ref:`lsst.sphinxutils-cpp-api-sphinxref`).
 
 These tags in a package's configuration are merged into the stack-wide build:
 

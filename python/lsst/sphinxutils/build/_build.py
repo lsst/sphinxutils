@@ -192,16 +192,15 @@ def build_stack_docs(
         for package_name in sorted(doxygen_packages):
             package = doxygen_package_metadata[package_name]
             if package.doxygen_conf_path and not prefer_doxygen_conf_in:
-                # Use a doxygen.conf file that is already preprocessed by
-                # sconsUtils
+                # Use a doxygen.conf file that an older version of sconsUtils
+                # generated in the package build
                 package_doxygen_conf = DoxygenConfiguration.from_doxygen_conf(
                     conf_text=package.doxygen_conf_path.read_text(),
                     root_dir=package.doxygen_conf_path.parent,
                 )
             elif package.doxygen_conf_in_path:
                 # Fall back to the doxygen.conf.in template file. Its relative
-                # paths are relative to the package root, where sconsUtils
-                # runs Doxygen.
+                # paths are relative to the package root.
                 package_doxygen_conf = DoxygenConfiguration.from_doxygen_conf(
                     conf_text=package.doxygen_conf_in_path.read_text(),
                     root_dir=package.root_dir,
