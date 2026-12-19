@@ -77,8 +77,9 @@ def test_load_cpp_api() -> None:
 
 
 def test_documented_namespace_members() -> None:
-    """Explicit template instantiations and Doxygen's copies of related
-    functions aren't documented.
+    """Explicit template instantiations, macro invocations that Doxygen
+    parsed as functions, and Doxygen's copies of related functions aren't
+    documented.
     """
     compounddef = ElementTree.parse(XML_DIR / "namespacelsst_1_1demo.xml").getroot().find("compounddef")
     assert compounddef is not None

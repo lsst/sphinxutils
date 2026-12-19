@@ -16,6 +16,9 @@ CLASS_KINDS = ("class", "struct", "union")
 HEADER_SUFFIXES = (".h", ".hh", ".hpp", ".hxx")
 """Suffixes of C++ header files."""
 
+_NOEXCEPT_PATTERN = re.compile(r"\bnoexcept\b(\s*\([^()]*\))?")
+"""Exception specification in the ``argsstring`` of a function."""
+
 
 @dataclass
 class BaseRef:
@@ -265,9 +268,14 @@ def documented_namespace_members(compounddef: ElementTree.Element) -> list[Eleme
     - Members that aren't public.
     - Explicit template instantiations, which Doxygen documents as
       functions but aren't valid declarations.
+    - Functions and variables without a type, which can't be declared in a
+      namespace: these come from macro invocations in source files, such as
+      ``BOOST_PP_SEQ_FOR_EACH(...)``, that Doxygen mistakes for functions.
     - Doxygen's copies of functions that are related to a class (with
       ``\relates`` or a friend declaration), which have the ID of the
-      class and duplicate the namespace's own declaration.
+      class and duplicate the namespace's own declaration. Exception
+      specifications aren't compared, because Doxygen leaves them out of
+      some of the declarations.
     """
     prefix = f"{compounddef.get('id', '')}_"
     memberdefs = list(compounddef.iterfind("sectiondef/memberdef"))
@@ -277,6 +285,7 @@ def documented_namespace_members(compounddef: ElementTree.Element) -> list[Eleme
         for m in memberdefs
         if m.get("prot", "public") == "public"
         and not _is_explicit_instantiation(m)
+        and not _is_macro_invocation(m)
         and (m.get("id", "").startswith(prefix) or _signature(m) not in own_signatures)
     ]
 
@@ -287,8 +296,11 @@ def _base_ref(ref: ElementTree.Element) -> BaseRef:
 
 
 def _signature(memberdef: ElementTree.Element) -> tuple[str, str]:
-    """Name and arguments of a namespace member."""
-    return memberdef.findtext("name", default=""), memberdef.findtext("argsstring", default="")
+    """Name and arguments of a namespace member, without the exception
+    specification.
+    """
+    args = _NOEXCEPT_PATTERN.sub("", memberdef.findtext("argsstring", default=""))
+    return memberdef.findtext("name", default=""), " ".join(args.split())
 
 
 def _is_explicit_instantiation(memberdef: ElementTree.Element) -> bool:
@@ -297,6 +309,13 @@ def _is_explicit_instantiation(memberdef: ElementTree.Element) -> bool:
     """
     definition = memberdef.findtext("definition", default="")
     return definition.startswith("template ") and memberdef.find("templateparamlist") is None
+
+
+def _is_macro_invocation(memberdef: ElementTree.Element) -> bool:
+    """Whether a namespace member is a macro invocation that Doxygen parsed
+    as a function or variable, which has no type.
+    """
+    return memberdef.get("kind") in ("function", "variable") and not _plain_text(memberdef.find("type"))
 
 
 def _has_content(element: ElementTree.Element | None) -> bool:
