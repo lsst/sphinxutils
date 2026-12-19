@@ -7,7 +7,6 @@ __all__ = [
     "get_cpp_reference_tagfile_path",
     "get_doxygen_default_conf_path",
     "preprocess_package_doxygen_conf",
-    "render_doxygen_mainpage",
     "run_doxygen",
 ]
 
@@ -21,7 +20,7 @@ from collections.abc import Iterable
 from copy import deepcopy
 from dataclasses import dataclass, field, fields
 from pathlib import Path
-from typing import Any
+from typing import Any, get_type_hints
 
 from ._pkgdiscovery import Package
 from ._working_directory import working_directory
@@ -53,8 +52,24 @@ _CONFIG_PATTERN = re.compile(
 """Regular expression for a Doxygen configuration file.
 """
 
-_COMMENT_PATTERN = re.compile(r"^[ \t]*##")
+_COMMENT_PATTERN = re.compile(r"^[ \t]*#")
 """Regular expression for comment lines in a Doxygen configuration file.
+
+Doxygen treats any line starting with ``#`` as a comment.
+"""
+
+_DEFAULT_FILE_PATTERNS = ("*.h", "*.cc")
+"""File patterns matched in all input directories.
+
+Python files aren't read: Doxygen only documents the C++ APIs, and the
+Python APIs are documented by the Python API reference of each module. C++
+files in the ``python`` directory, such as pybind11 helper headers, are read.
+"""
+
+_PACKAGE_INPUT_DIRNAMES = ("include", "python", "src")
+"""Package directories that are Doxygen inputs.
+
+The ``doc`` directory isn't an input: it only has Sphinx documentation.
 """
 
 
@@ -98,22 +113,29 @@ class DoxygenConfiguration:
     """
 
     file_patterns: list[str] = field(
-        default_factory=lambda: [".cc", "*.h", "*.dox"],
+        default_factory=lambda: list(_DEFAULT_FILE_PATTERNS),
         metadata={"doxygen_tag": "FILE_PATTERNS"},
     )
     """File extensions to include from the directories described by
     ``inputs``.
     """
 
+    example_paths: list[Path] = field(default_factory=list, metadata={"doxygen_tag": "EXAMPLE_PATH"})
+    """Paths that contain example code included with ``\\include`` and
+    similar commands.
+    """
+
     exclude_patterns: list[str] = field(
-        default_factory=lambda: ["*/.git", "*/.sconf_temp", "*/python/*.cc"],
+        default_factory=lambda: ["*/.git", "*/.sconf_temp", "*/python/*.cc", "*/build-*/*"],
         metadata={"doxygen_tag": "EXCLUDE_PATTERNS"},
     )
     """Absolute file paths that match these patterns are excluded from the
     Doxygen build.
 
     Pybind11 wrappers are excluded because Doxygen doesn't handle them
-    correctly.
+    correctly. Meson build directories (such as ``build-release`` in
+    gauss2d) are excluded because they have copies of headers, which
+    Doxygen would document twice.
     """
 
     exclude_symbols: list[str] = field(default_factory=list, metadata={"doxygen_tag": "EXCLUDE_SYMBOLS"})
@@ -122,13 +144,20 @@ class DoxygenConfiguration:
     """
 
     project_name: str = field(
-        default="The LSST Science Pipelines",
+        default="LSST Applications",
         metadata={"doxygen_tag": "PROJECT_NAME"},
     )
     """Name of the Doxygen project (used in the HTML output).
     """
 
-    project_brief: str = field(default="C++ API Reference", metadata={"doxygen_tag": "PROJECT_BRIEF"})
+    project_number: str = field(default="", metadata={"doxygen_tag": "PROJECT_NUMBER"})
+    """Version of the project, shown next to the project name.
+    """
+
+    project_brief: str = field(
+        default="LSST Data Management Base Package",
+        metadata={"doxygen_tag": "PROJECT_BRIEF"},
+    )
     """Brief description (subtile) of the project.
     """
 
@@ -275,22 +304,27 @@ class DoxygenConfiguration:
         # Handle @INCLUDE_PATH and @INCLUDE as a special case
         self._render_include(lines)
 
+        # Field annotations are strings because of
+        # ``from __future__ import annotations``; resolve them to types.
+        type_hints = get_type_hints(type(self))
+
         for tag_field in fields(self):
             if "doxygen_tag" not in tag_field.metadata:
                 continue
             tag_name = tag_field.metadata["doxygen_tag"]
+            tag_type = type_hints[tag_field.name]
             value = getattr(self, tag_field.name)
-            if tag_field.type is bool:
+            if tag_type is bool:
                 self._render_bool(lines, tag_name, value)
-            elif tag_field.type is str:
+            elif tag_type is str:
                 self._render_str(lines, tag_name, value)
-            elif tag_field.type is int:
+            elif tag_type is int:
                 self._render_int(lines, tag_name, value)
-            elif tag_field.type is list[Path]:
+            elif tag_type == list[Path]:
                 self._render_path_list(lines, tag_name, value)
-            elif tag_field.type is list[str]:
+            elif tag_type == list[str]:
                 self._render_str_list(lines, tag_name, value)
-            elif tag_field.type is Path or tag_field.type == Path | None:
+            elif tag_type is Path or tag_type == Path | None:
                 self._render_path(lines, tag_name, value)
         return "\n".join(lines) + "\n"
 
@@ -427,6 +461,8 @@ class DoxygenConfiguration:
         - EXCLUDE_PATTERNS
         - EXCLUDE_SYMBOLS
         - IMAGE_PATH
+        - EXAMPLE_PATH
+        - FILE_PATTERNS
 
         These are the only tags that individual packages should need to
         configure with respect to a stack-wide Doxygen build.
@@ -465,6 +501,11 @@ class DoxygenConfiguration:
             elif name == "IMAGE_PATH":
                 paths = DoxygenConfiguration._convert_to_paths(values, root_dir)
                 doxygen_conf.image_paths.extend(paths)
+            elif name == "EXAMPLE_PATH":
+                paths = DoxygenConfiguration._convert_to_paths(values, root_dir)
+                doxygen_conf.example_paths.extend(paths)
+            elif name == "FILE_PATTERNS":
+                doxygen_conf.file_patterns.extend(v for v in values if v not in doxygen_conf.file_patterns)
             elif name == "EXCLUDE_PATTERNS":
                 doxygen_conf.exclude_patterns.extend(values)
             elif name == "EXCLUDE_SYMBOLS":
@@ -541,12 +582,38 @@ class EntryParsingError(RuntimeError):
 
 
 def preprocess_package_doxygen_conf(*, conf: DoxygenConfiguration, package: Package) -> None:
-    """Preprocess a package's Doxygen configuration."""
-    dirnames = ["include", "src"]
-    for path in (package.root_dir / p for p in dirnames):
-        if path.is_dir():
-            conf.inputs.append(path)
-            conf.strip_from_path.append(path)
+    """Preprocess a package's Doxygen configuration.
+
+    The package's ``include``, ``python``, and ``src`` directories are added
+    as inputs. Unlike sconsUtils, the ``doc`` directory isn't an input,
+    because the documentation in it is written for Sphinx; Doxygen only
+    documents the C++ APIs.
+    """
+    input_dirs = [package.root_dir / p for p in _PACKAGE_INPUT_DIRNAMES]
+    input_dirs = [p for p in input_dirs if p.is_dir()]
+
+    # Doxygen warns about example and image paths that don't exist, such as
+    # an examples directory that a package's doxygen.conf.in still lists.
+    conf.example_paths = [p for p in conf.example_paths if p.exists()]
+    conf.image_paths = [p for p in conf.image_paths if p.exists()]
+    for path in input_dirs:
+        conf.inputs.append(path)
+        conf.strip_from_path.append(path)
+
+    # File patterns that a package adds (such as *.hpp) apply only to that
+    # package, so they're resolved to individual input files rather than
+    # being added to the stack-wide FILE_PATTERNS. Patterns of Python files
+    # are ignored, because Doxygen only documents the C++ APIs.
+    extra_patterns = [
+        p for p in conf.file_patterns if p not in _DEFAULT_FILE_PATTERNS and not p.endswith(".py")
+    ]
+    conf.file_patterns = list(_DEFAULT_FILE_PATTERNS)
+    excludes = set(conf.excludes)
+    for pattern in extra_patterns:
+        for input_dir in input_dirs:
+            for path in sorted(input_dir.rglob(pattern)):
+                if path.is_file() and not any(p in excludes for p in path.parents):
+                    conf.inputs.append(path)
 
 
 def get_doxygen_default_conf_path() -> Path:
@@ -557,13 +624,6 @@ def get_doxygen_default_conf_path() -> Path:
 def get_cpp_reference_tagfile_path() -> Path:
     """Get the path to the C++ reference tagfile."""
     return Path(__file__).parent / "data" / "cppreference-doxygen-web.tag.xml"
-
-
-def render_doxygen_mainpage() -> str:
-    """Render the Doxygen mainpage."""
-    template_path = Path(__file__).parent / "data" / "mainpage.dox"
-    template = template_path.read_text()
-    return template
 
 
 def run_doxygen(*, conf: DoxygenConfiguration, root_dir: Path) -> int:
@@ -582,12 +642,17 @@ def run_doxygen(*, conf: DoxygenConfiguration, root_dir: Path) -> int:
     -------
     status
         The shell status code returned by the doxygen executable.
+
+    Notes
+    -----
+    The ``DOXYGEN`` environment variable can be set to the path of the
+    doxygen executable; otherwise ``doxygen`` is found on the ``PATH``.
     """
     os.makedirs(root_dir, exist_ok=True)
 
     with working_directory(root_dir):
         conf_path = Path("doxygen.conf")
         conf_path.write_text(conf.render())
-        result = subprocess.run(["doxygen", str(conf_path)])
+        result = subprocess.run([os.environ.get("DOXYGEN", "doxygen"), str(conf_path)])
 
     return result.returncode

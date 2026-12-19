@@ -38,7 +38,7 @@ if TYPE_CHECKING:
         RegistryField,
     )
 
-FIELD_FORMATTERS: dict[str, Callable[[str, Any, str, Any, int], Any]] = {}
+FIELD_FORMATTERS: dict[str, Callable[[str, Any, str, SphinxDirective], Any]] = {}
 """Internal mapping of field type strings to formatter functions.
 
 External users should access this through `get_field_formatter`.
@@ -78,7 +78,7 @@ class ConfigFieldListingDirective(SphinxDirective):
             raise SphinxError(
                 f"{self.directive_name} directive requires a Task class name as an argument"
             ) from None
-        logger.debug("%s using Task class %s", task_class_name)
+        logger.debug("%s using Task class %s", self.directive_name, task_class_name)
 
         task_config_class = get_task_config_class(task_class_name)
         config_fields = get_task_config_fields(task_config_class)
@@ -101,7 +101,7 @@ class ConfigFieldListingDirective(SphinxDirective):
                 logger.debug("Skipping unknown config field type, %r", field)
                 continue
 
-            all_nodes.append(format_field_nodes(field_name, field, field_id, self.state, self.lineno))
+            all_nodes.append(format_field_nodes(field_name, field, field_id, self))
 
         # Fallback if no configuration items are present
         if len(all_nodes) == 0:
@@ -169,7 +169,7 @@ class SubtaskListingDirective(SphinxDirective):
                 logger.debug("Skipping unknown config field type, %r", field)
                 continue
 
-            all_nodes.append(format_field_nodes(field_name, field, field_id, self.state, self.lineno))
+            all_nodes.append(format_field_nodes(field_name, field, field_id, self))
 
         # Fallback if no configuration items are present
         if len(all_nodes) == 0:
@@ -228,7 +228,7 @@ class StandaloneConfigFieldsDirective(SphinxDirective):
                 logger.debug("Skipping unknown config field type, %r", field)
                 continue
 
-            all_nodes.append(format_field_nodes(field_name, field, field_id, self.state, self.lineno))
+            all_nodes.append(format_field_nodes(field_name, field, field_id, self))
 
         # Fallback if no configuration items are present
         if len(all_nodes) == 0:
@@ -261,10 +261,8 @@ def get_field_formatter(field: Field) -> Callable:
         field_id (`str`)
             Unique identifier for this field. This is used as the id and name
             of the section node. with a -section suffix
-        state (``docutils.statemachine.State``)
-            Usually the directive's ``state`` attribute.
-        lineno (`int`)
-            Usually the directive's ``lineno`` attribute.
+        caller (``sphinx.util.docutils.SphinxDirective``)
+            The directive that is formatting the field.
 
     Raises
     ------
@@ -299,7 +297,7 @@ def register_formatter(field_typestr: str) -> Callable:
             if not isinstance(field, field_type):
                 raise ValueError(
                     f"Field {field_name} ({field!r}) is not an {field_typestr} "
-                    f"type. It is an {typestring(field)}."
+                    f"type. It is an {typestring(type(field))}."
                 )
 
             # Run the formatter itself
@@ -373,13 +371,9 @@ def format_field_nodes(
     field_type_item.append(nodes.term(text="Field type"))
     field_type_item_content = nodes.definition()
     field_type_item_content_p = nodes.paragraph()
-    field_type_item_content_p += create_python_xref_for_type(field.dtype, caller, hide_namespace=False)[
-        0
-    ].children[0]
+    field_type_item_content_p += create_python_xref_for_type(field.dtype, caller, hide_namespace=False)
     field_type_item_content_p += nodes.Text(" ")
-    field_type_item_content_p += create_python_xref_for_type(type(field), caller, hide_namespace=True)[
-        0
-    ].children[0]
+    field_type_item_content_p += create_python_xref_for_type(type(field), caller, hide_namespace=True)
     if field.optional:
         field_type_item_content_p += nodes.Text(" (optional)")
     field_type_item_content += field_type_item_content_p
@@ -429,7 +423,7 @@ def format_configurablefield_nodes(
     default_item_content = nodes.definition()
     para = nodes.paragraph()
     name = ".".join((field.target.__module__, field.target.__name__))
-    para += pending_task_xref(rawsource=name)
+    para += pending_task_xref(rawsource=name, generated=True)
     default_item_content += para
     default_item += default_item_content
 
@@ -475,7 +469,9 @@ def format_listfield_nodes(
     itemtype_node = nodes.definition_list_item()
     itemtype_node += nodes.term(text="Item type")
     itemtype_def = nodes.definition()
-    itemtype_def += create_python_xref_for_type(field.itemtype, caller, hide_namespace=False)
+    itemtype_def += nodes.paragraph(
+        "", "", *create_python_xref_for_type(field.itemtype, caller, hide_namespace=False)
+    )
     itemtype_node += itemtype_def
 
     minlength_node = None
@@ -507,13 +503,9 @@ def format_listfield_nodes(
     field_type_item.append(nodes.term(text="Field type"))
     field_type_item_content = nodes.definition()
     field_type_item_content_p = nodes.paragraph()
-    field_type_item_content_p += create_python_xref_for_type(field.itemtype, caller, hide_namespace=False)[
-        0
-    ].children[0]
+    field_type_item_content_p += create_python_xref_for_type(field.itemtype, caller, hide_namespace=False)
     field_type_item_content_p += nodes.Text(" ")
-    field_type_item_content_p += create_python_xref_for_type(type(field), caller, hide_namespace=True)[
-        0
-    ].children[0]
+    field_type_item_content_p += create_python_xref_for_type(type(field), caller, hide_namespace=True)
     if field.optional:
         field_type_item_content_p += nodes.Text(" (optional)")
     field_type_item_content += field_type_item_content_p
@@ -593,13 +585,9 @@ def format_choicefield_nodes(
     field_type_item.append(nodes.term(text="Field type"))
     field_type_item_content = nodes.definition()
     field_type_item_content_p = nodes.paragraph()
-    field_type_item_content_p += create_python_xref_for_type(field.dtype, caller, hide_namespace=False)[
-        0
-    ].children[0]
+    field_type_item_content_p += create_python_xref_for_type(field.dtype, caller, hide_namespace=False)
     field_type_item_content_p += nodes.Text(" ")
-    field_type_item_content_p += create_python_xref_for_type(type(field), caller, hide_namespace=True)[
-        0
-    ].children[0]
+    field_type_item_content_p += create_python_xref_for_type(type(field), caller, hide_namespace=True)
     if field.optional:
         field_type_item_content_p += nodes.Text(" (optional)")
     field_type_item_content += field_type_item_content_p
@@ -649,13 +637,9 @@ def format_rangefield_nodes(
     field_type_item.append(nodes.term(text="Field type"))
     field_type_item_content = nodes.definition()
     field_type_item_content_p = nodes.paragraph()
-    field_type_item_content_p += create_python_xref_for_type(field.dtype, caller, hide_namespace=False)[
-        0
-    ].children[0]
+    field_type_item_content_p += create_python_xref_for_type(field.dtype, caller, hide_namespace=False)
     field_type_item_content_p += nodes.Text(" ")
-    field_type_item_content_p += create_python_xref_for_type(type(field), caller, hide_namespace=True)[
-        0
-    ].children[0]
+    field_type_item_content_p += create_python_xref_for_type(type(field), caller, hide_namespace=True)
     if field.optional:
         field_type_item_content_p += nodes.Text(" (optional)")
     field_type_item_content += field_type_item_content_p
@@ -710,7 +694,9 @@ def format_dictfield_nodes(
     # Custom value type field for definition list
     valuetype_item = nodes.term(text="Value type")
     valuetype_def = nodes.definition()
-    valuetype_def += create_python_xref_for_type(field.itemtype, caller, hide_namespace=False)
+    valuetype_def += nodes.paragraph(
+        "", "", *create_python_xref_for_type(field.itemtype, caller, hide_namespace=False)
+    )
     valuetype_item += valuetype_def
 
     # Definition list for key-value metadata
@@ -757,7 +743,7 @@ def format_configfield_nodes(
     dtype_def = nodes.definition()
     dtype_def_para = nodes.paragraph()
     name = ".".join((field.dtype.__module__, field.dtype.__name__))
-    dtype_def_para += pending_config_xref(rawsource=name)
+    dtype_def_para += pending_config_xref(rawsource=name, generated=True)
     dtype_def += dtype_def_para
     dtype_node += dtype_def
 
@@ -809,7 +795,7 @@ def format_configchoicefield_nodes(
         item_definition = nodes.definition()
         def_para = nodes.paragraph()
         name = ".".join((choice_class.__module__, choice_class.__name__))
-        def_para += pending_config_xref(rawsource=name)
+        def_para += pending_config_xref(rawsource=name, generated=True)
         item_definition += def_para
         item += item_definition
         choice_dl.append(item)
@@ -830,9 +816,7 @@ def format_configchoicefield_nodes(
     else:
         multi_text = "Single-selection "
     field_type_item_content_p += nodes.Text(multi_text)
-    field_type_item_content_p += create_python_xref_for_type(type(field), caller, hide_namespace=True)[
-        0
-    ].children[0]
+    field_type_item_content_p += create_python_xref_for_type(type(field), caller, hide_namespace=True)
     if field.optional:
         field_type_item_content_p += nodes.Text(" (optional)")
     field_type_item_content += field_type_item_content_p
@@ -882,7 +866,7 @@ def format_configdictfield_nodes(
     value_item_def = nodes.definition()
     value_item_def_para = nodes.paragraph()
     name = ".".join((field.itemtype.__module__, field.itemtype.__name__))
-    value_item_def_para += pending_config_xref(rawsource=name)
+    value_item_def_para += pending_config_xref(rawsource=name, generated=True)
     value_item_def += value_item_def_para
     value_item += value_item_def
 
@@ -959,7 +943,7 @@ def format_registryfield_nodes(
         item += item_term
         item_definition = nodes.definition()
         def_para = nodes.paragraph()
-        def_para += pending_task_xref(rawsource=name)
+        def_para += pending_task_xref(rawsource=name, generated=True)
         item_definition += def_para
         item += item_definition
         choice_dl.append(item)
@@ -980,9 +964,7 @@ def format_registryfield_nodes(
     else:
         multi_text = "Single-selection "
     field_type_item_content_p += nodes.Text(multi_text)
-    field_type_item_content_p += create_python_xref_for_type(type(field), caller, hide_namespace=True)[
-        0
-    ].children[0]
+    field_type_item_content_p += create_python_xref_for_type(type(field), caller, hide_namespace=True)
     if field.optional:
         field_type_item_content_p += nodes.Text(" (optional)")
     field_type_item_content += field_type_item_content_p
@@ -1022,9 +1004,7 @@ def create_field_type_item_node(field: Field, directive: SphinxDirective) -> nod
     type_item.append(nodes.term(text="Field type"))
     type_item_content = nodes.definition()
     type_item_content_p = nodes.paragraph()
-    type_item_content_p += create_python_xref_for_type(type(field), directive, hide_namespace=True)[
-        0
-    ].children
+    type_item_content_p += create_python_xref_for_type(type(field), directive, hide_namespace=True)
     if field.optional:
         type_item_content_p += nodes.Text(" (optional)")
     type_item_content += type_item_content_p
@@ -1076,7 +1056,9 @@ def create_keytype_item_node(field: DictField, directive: SphinxDirective) -> no
     keytype_node = nodes.definition_list_item()
     keytype_node += nodes.term(text="Key type")
     keytype_def = nodes.definition()
-    keytype_def += create_python_xref_for_type(field.keytype, directive, hide_namespace=False)
+    keytype_def += nodes.paragraph(
+        "", "", *create_python_xref_for_type(field.keytype, directive, hide_namespace=False)
+    )
     keytype_node += keytype_def
     return keytype_node
 
@@ -1099,7 +1081,7 @@ def create_description_node(field: Field, directive: SphinxDirective) -> nodes.N
     """
     doc_container_node = nodes.container()
     new_nodes, _ = directive.parse_inline(field.doc, lineno=directive.lineno)
-    doc_container_node += new_nodes
+    doc_container_node += nodes.paragraph("", "", *new_nodes)
 
     return doc_container_node
 

@@ -124,7 +124,10 @@ def help(ctx: click.Context, topic: str | None, **kw: object) -> None:
 )
 @click.option(
     "--use-doxygen-conf-in/--use-doxygen-conf",
-    help=("Use doxygen.conf.in files in packages rather than the sconsUtils-generated doxygen.conf files."),
+    help=(
+        "Use doxygen.conf.in files in packages rather than the doxygen.conf files that older "
+        "versions of sconsUtils generated."
+    ),
     default=True,
 )
 @click.option(
@@ -136,7 +139,7 @@ def help(ctx: click.Context, topic: str | None, **kw: object) -> None:
         "Path to a Doxygen configuration file that provides defaults. This "
         "file is referenced by the finalized Doxygen configuration with the "
         "@INCLUDE_PATH tag. Defaults to a doxygen configuration built into "
-        "Documenteer."
+        "sphinxutils."
     ),
 )
 @click.option(
@@ -154,6 +157,13 @@ def help(ctx: click.Context, topic: str | None, **kw: object) -> None:
 )
 @click.option("-W", "--warning-is-error", is_flag=True, help="Treat warnings as errors.")
 @click.option("-n", "--nitpicky", is_flag=True, help="Activate Sphinx's nitpicky mode.")
+@click.option(
+    "-j",
+    "--jobs",
+    default="1",
+    show_default=True,
+    help='Number of parallel Sphinx processes, or "auto" to use all cores.',
+)
 @click.pass_context
 def build(
     ctx: click.Context,
@@ -168,6 +178,7 @@ def build(
     skip_dox: list[str],
     warning_is_error: bool,
     nitpicky: bool,
+    jobs: str,
 ) -> None:
     """Build documentation as HTML.
 
@@ -182,13 +193,22 @@ def build(
        each package is what defines the package and module documentation
        directories for each package.
 
-    3. Run a single, monolithic Sphinx build on the ``pipelines_lsst_io``
+    3. Runs a single Doxygen build on every set up package that has a
+       ``doc/doxygen.conf.in`` or ``doc/doxygen.conf`` file. Doxygen writes
+       XML to the ``_doxygen/xml`` directory, which the
+       ``lsst.sphinxutils.ext.cppapi`` Sphinx extension renders as the C++
+       API reference.
+
+    4. Runs a single, monolithic Sphinx build on the ``pipelines_lsst_io``
        repository and linked packages.
 
     By default, the build site is located in the ``_build/html`` directory
     of the ``pipelines_lsst_io`` repository.
 
-    To peek inside the build process, see the ``documenteer.stackdocs.build``
+    Set the ``DOXYGEN`` environment variable to use a doxygen executable
+    that isn't on the ``PATH``.
+
+    To peek inside the build process, see the ``lsst.sphinxutils.build``
     APIs.
     """
     root_project_dir = discover_conf_py_directory(ctx.obj["root_project_dir"])
@@ -211,6 +231,7 @@ def build(
         skip_doxygen_packages=skip_dox,
         warning_is_error=warning_is_error,
         nitpicky=nitpicky,
+        job_count=jobs,
     )
     if return_code > 0:
         sys.exit(return_code)
@@ -231,12 +252,14 @@ def clean(ctx: click.Context) -> None:
     - ``modules`` (symlinks to the module doc directories of Stack packages)
     - ``packages`` (symlinks to the package doc directories of Stack packages)
     - ``py-api`` (pages created by automodapi for the Python API reference)
+    - ``cpp-api`` (pages created by lsst.sphinxutils.ext.cppapi for the C++
+      API reference)
     - ``_doxygen`` (the Doxygen build)
     """
     logger = logging.getLogger(__name__)
 
     root_project_dir = discover_conf_py_directory(ctx.obj["root_project_dir"])
-    dirnames = ["py-api", "_build", "modules", "packages", "_doxygen"]
+    dirnames = ["py-api", "cpp-api", "_build", "modules", "packages", "_doxygen"]
     dirnames = [os.path.join(root_project_dir, dirname) for dirname in dirnames]
     for dirname in dirnames:
         if os.path.isdir(dirname):

@@ -6,17 +6,18 @@
 lsst.sphinxutils
 ################
 
-.. Paragraph that describes what this Python module does and links to related modules and frameworks.
+``lsst.sphinxutils`` builds the documentation of the LSST Science Pipelines (`pipelines.lsst.io <https://pipelines.lsst.io>`_) from the ``pipelines_lsst_io`` repository and the documentation of the set up packages.
+It provides the ``stack-docs`` and ``package-docs`` command-line tools and Sphinx extensions, such as ``lsst.sphinxutils.ext.cppapi``, which renders the C++ API reference from Doxygen XML.
 
-.. .. _lsst.sphinxutils-using:
+.. _lsst.sphinxutils-using:
 
-.. Using lsst.sphinxutils
-.. ======================
+Using lsst.sphinxutils
+======================
 
-.. toctree linking to topics related to using the module's APIs.
+.. toctree::
+   :maxdepth: 1
 
-.. .. toctree::
-..    :maxdepth: 1
+   cpp-api-reference
 
 .. _lsst.sphinxutils-contributing:
 

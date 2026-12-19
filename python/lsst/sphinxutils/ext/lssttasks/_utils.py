@@ -121,7 +121,6 @@ def typestring(obj_type: Any) -> str:
     >>> typestring(type(para))
     'docutils.nodes.paragraph'
     """
-    obj_type = type(obj_type)
     return ".".join((obj_type.__module__, obj_type.__name__))
 
 
@@ -142,7 +141,7 @@ def get_task_config_class(task_name: str) -> type[Config]:
     """
     task_class = get_type(task_name)
 
-    if not isinstance(task_class, Task):
+    if not (isinstance(task_class, type) and issubclass(task_class, Task)):
         raise SphinxError(f"Task {task_name} is not a Task subclass.")
 
     return task_class.ConfigClass

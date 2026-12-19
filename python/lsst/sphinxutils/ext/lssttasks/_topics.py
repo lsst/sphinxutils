@@ -137,7 +137,7 @@ class ConfigTopicDirective(BaseTopicDirective):
     directive_name = "lsst-config-topic"
     """Default name of this directive."""
 
-    def get_object(self, class_name: str) -> str:
+    def get_type(self, class_name: str) -> str:
         return "Config"
 
     def get_target_id(self, class_name: str) -> str:

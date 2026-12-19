@@ -1,0 +1,14 @@
+PROJECT_NAME = demo
+INPUT = include src
+RECURSIVE = YES
+FILE_PATTERNS = *.h *.cc
+EXTRACT_ALL = YES
+INLINE_INHERITED_MEMB = NO
+GENERATE_HTML = NO
+GENERATE_LATEX = NO
+GENERATE_XML = YES
+XML_PROGRAMLISTING = NO
+STRIP_FROM_PATH = include src
+QUIET = YES
+ALIASES += "sphinxref{1}=<a href=\"sphinx:\1\">\1</a>"
+ALIASES += "sphinxref{2}=<a href=\"sphinx:\1\">\2</a>"
