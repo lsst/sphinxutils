@@ -94,6 +94,7 @@ Enable the extension in the ``conf.py`` file of the root documentation project a
 When the Sphinx build starts, the extension writes these pages into the ``cpp-api`` directory:
 
 - ``cpp-api/index``: the home page, with a table of all namespaces.
+  Namespaces outside ``lsst``, such as astshim's ``ast``, are in its "Other namespaces" section, and aren't in the site's navigation (see ``cppapi_other_namespaces``).
 - ``cpp-api/hierarchy``: the trees of classes that have subclasses.
 - A page for each namespace, such as ``cpp-api/lsst/afw/table/index``, with its functions, type aliases, enums, and variables, and tables of its inner namespaces and classes.
 - A page for each class, struct, and union, such as ``cpp-api/lsst/geom/Box2I``, with the header that declares it and its public and protected members.
@@ -167,8 +168,13 @@ Configuration
    Link to ``<cppapi_output_dir>/index`` from a toctree.
 
 ``cppapi_root_namespaces``
-   Top-level namespaces in the reference.
-   Default: ``["lsst", "ast"]``.
+   Top-level namespaces in the reference and the site's navigation.
+   Default: ``["lsst"]``.
+
+``cppapi_other_namespaces``
+   Top-level namespaces that are in the reference, but not in the site's navigation.
+   They're listed in the "Other namespaces" section of the reference's home page.
+   Default: ``["ast"]``, the namespace of astshim, whose classes are part of afw's API.
 
 ``cppapi_exclude_patterns``
    Regular expressions for fully-qualified names of namespaces and classes to leave out, along with everything inside them.

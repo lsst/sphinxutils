@@ -145,6 +145,35 @@ def test_write_cpp_api(tmp_path: Path) -> None:
     assert "cppapi-namespace" not in (tmp_path / "lsst/index.rst").read_text()
 
 
+def test_write_cpp_api_other_roots(tmp_path: Path) -> None:
+    """Other root namespaces are listed on the home page, but aren't in its
+    toctree.
+    """
+    lsst = load_demo()
+    ast = Compound(
+        refid="namespaceast",
+        kind="namespace",
+        name="ast",
+        brief="AST wrappers.",
+        classes=[Compound(refid="classast_1_1_object", kind="class", name="ast::Object")],
+    )
+    write_cpp_api([lsst], tmp_path, other_roots=[ast])
+
+    index = (tmp_path / "index.rst").read_text()
+    toctree = index[index.index(".. toctree::") : index.index(".. list-table::")]
+    assert "   lsst <lsst/index>\n" in toctree
+    assert "ast" not in toctree
+    other = index[index.index("Other namespaces\n================\n") :]
+    assert "   * - :doc:`ast <ast/index>`\n     - AST wrappers.\n" in other
+    assert "lsst" not in other
+
+    ast_index = (tmp_path / "ast/index.rst").read_text()
+    assert ast_index.startswith(f"{GENERATED_MARKER}\n\n:orphan:\n")
+    assert "   Object <Object>\n" in ast_index
+    assert ":orphan:" not in (tmp_path / "lsst/index.rst").read_text()
+    assert (tmp_path / "ast/Object.rst").is_file()
+
+
 def test_write_cpp_api_updates(tmp_path: Path) -> None:
     """Unchanged pages are kept and stale generated pages are removed."""
     lsst = load_demo()
@@ -245,6 +274,30 @@ def test_cppapi_site(app: Sphinx, status: StringIO, warning: StringIO) -> None:
     assert "cpp-api/lsst/demo/Box.html#_CPPv4N4lsst4demo3BoxE" in hrefs
     assert "cpp-api/lsst/demo/index.html#_CPPv4N4lsst4demo3addEii" in hrefs
     assert "cpp-api/lsst/demo/index.html#cpp-api-lsst-demo" in hrefs
+
+
+@pytest.mark.sphinx(
+    "html",
+    testroot="cppapi",
+    confoverrides={"cppapi_root_namespaces": [], "cppapi_other_namespaces": ["lsst"]},
+)
+def test_cppapi_site_other_namespaces(app: Sphinx, status: StringIO, warning: StringIO) -> None:
+    """Pages of other namespaces are built, without being in a toctree."""
+    app.build()
+    warnings = warning.getvalue()
+    assert "WARNING" not in warnings, warnings
+
+    outdir = Path(app.outdir)
+    index = BeautifulSoup((outdir / "cpp-api/index.html").read_text(), "html.parser")
+    section = index.select_one("section#other-namespaces")
+    assert section is not None
+    assert [a.text for a in section.select("table.cppapi-summary a")] == [
+        "lsst",
+        "lsst::demo",
+        "lsst::demo::geom",
+    ]
+    assert "lsst/index" not in app.env.toctree_includes.get("cpp-api/index", [])
+    assert (outdir / "cpp-api/lsst/demo/Box.html").is_file()
 
 
 def test_cppapi_repeated_members(

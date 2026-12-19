@@ -26,7 +26,12 @@ Configuration
     directory (default: ``cpp-api``). Link to ``<cppapi_output_dir>/index``
     from a toctree.
 ``cppapi_root_namespaces``
-    Top-level namespaces in the reference (default: ``lsst`` and ``ast``).
+    Top-level namespaces in the reference and the site's navigation
+    (default: ``lsst``).
+``cppapi_other_namespaces``
+    Top-level namespaces that are in the reference, but not in the site's
+    navigation (default: ``ast``, from astshim). They're listed in a separate
+    section of the reference's home page.
 ``cppapi_exclude_patterns``
     Regular expressions for fully-qualified names of namespaces and classes
     to leave out, along with everything inside them (default: ``detail``,
@@ -100,13 +105,19 @@ def generate_pages(app: Sphinx) -> None:
             root_namespaces=config.cppapi_root_namespaces,
             exclude_patterns=config.cppapi_exclude_patterns,
         )
+        other_roots = load_cpp_api(
+            xml_dir,
+            root_namespaces=config.cppapi_other_namespaces,
+            exclude_patterns=config.cppapi_exclude_patterns,
+        )
         intro = _INTRO
     else:
         logger.warning("cppapi: Doxygen XML not found in %s", xml_dir)
         roots = []
+        other_roots = []
         intro = _UNAVAILABLE.format(xml_dir=config.cppapi_xml_dir)
 
-    paths = write_cpp_api(roots, output_dir, intro=intro)
+    paths = write_cpp_api(roots, output_dir, intro=intro, other_roots=other_roots)
     logger.info("cppapi: %d C++ API pages in %s", len(paths), output_dir)
 
 
@@ -117,7 +128,8 @@ def setup(app: Sphinx) -> ExtensionMetadata:
 
     app.add_config_value("cppapi_xml_dir", "_doxygen/xml", "env", str)
     app.add_config_value("cppapi_output_dir", "cpp-api", "env", str)
-    app.add_config_value("cppapi_root_namespaces", ["lsst", "ast"], "env", list)
+    app.add_config_value("cppapi_root_namespaces", ["lsst"], "env", list)
+    app.add_config_value("cppapi_other_namespaces", ["ast"], "env", list)
     app.add_config_value(
         "cppapi_exclude_patterns",
         [r"(^|::)(detail|details|impl)(::|$)", r"(^|::)_"],

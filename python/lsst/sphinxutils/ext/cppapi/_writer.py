@@ -30,18 +30,29 @@ _HIERARCHY_PAGE = "hierarchy"
 """Name of the class hierarchy page."""
 
 
-def write_cpp_api(roots: list[Compound], output_dir: Path, *, intro: str = "") -> list[Path]:
+def write_cpp_api(
+    roots: list[Compound],
+    output_dir: Path,
+    *,
+    intro: str = "",
+    other_roots: list[Compound] | None = None,
+) -> list[Path]:
     """Write the pages of the C++ API reference.
 
     Parameters
     ----------
     roots
-        Root namespaces, from ``load_cpp_api``.
+        Root namespaces, from ``load_cpp_api``. They're in the toctree of the
+        home page, so they're in the site's navigation.
     output_dir
         Directory where pages are written. Its ``index.rst`` is the home page
         of the C++ API reference.
     intro
         reStructuredText paragraph shown on the home page.
+    other_roots
+        Root namespaces, from ``load_cpp_api``, that are listed in a separate
+        section of the home page and aren't in the site's navigation, such as
+        ``ast`` from astshim.
 
     Returns
     -------
@@ -54,7 +65,7 @@ def write_cpp_api(roots: list[Compound], output_dir: Path, *, intro: str = "") -
     doesn't re-read unchanged pages. Previously-generated pages that are no
     longer part of the API are deleted.
     """
-    pages = dict(_render_pages(roots, intro))
+    pages = dict(_render_pages(roots, other_roots or [], intro))
     written: list[Path] = []
     for relpath, content in pages.items():
         path = output_dir / relpath
@@ -74,23 +85,30 @@ def namespace_label(name: str) -> str:
     return "-".join(["cpp-api", *split_cpp_name(name)])
 
 
-def _render_pages(roots: list[Compound], intro: str) -> Iterator[tuple[Path, str]]:
+def _render_pages(
+    roots: list[Compound], other_roots: list[Compound], intro: str
+) -> Iterator[tuple[Path, str]]:
+    all_roots = [*roots, *other_roots]
     # Document names of the class pages, relative to the output directory,
     # by Doxygen ID
     class_docs: dict[str, str] = {}
-    for namespace in _walk(roots):
+    for namespace in _walk(all_roots):
         for cls, page_name in zip(namespace.classes, _class_page_names(namespace.classes), strict=True):
             class_docs[cls.refid] = f"{_namespace_dir(namespace)}/{page_name}"
-    classes = {cls.refid: cls for namespace in _walk(roots) for cls in namespace.classes}
+    classes = {cls.refid: cls for namespace in _walk(all_roots) for cls in namespace.classes}
 
-    yield Path("index.rst"), _render_index(roots, intro, has_hierarchy=bool(classes))
+    yield Path("index.rst"), _render_index(roots, other_roots, intro, has_hierarchy=bool(classes))
     if classes:
         yield Path(f"{_HIERARCHY_PAGE}.rst"), _render_hierarchy(classes, class_docs)
     for root in roots:
         yield from _render_namespace_tree(root)
+    for root in other_roots:
+        yield from _render_namespace_tree(root, orphan=True)
 
 
-def _render_index(roots: list[Compound], intro: str, *, has_hierarchy: bool) -> str:
+def _render_index(
+    roots: list[Compound], other_roots: list[Compound], intro: str, *, has_hierarchy: bool
+) -> str:
     lines = [GENERATED_MARKER, "", *_title("C++ API reference", "#", overline=True)]
     if intro:
         lines.extend([intro, ""])
@@ -99,9 +117,19 @@ def _render_index(roots: list[Compound], intro: str, *, has_hierarchy: bool) -> 
         lines.extend([f"See also the :doc:`class hierarchy <{_HIERARCHY_PAGE}>`.", ""])
         toc.append(("Class hierarchy", _HIERARCHY_PAGE))
     lines.extend(_toctree(toc))
-    rows = [(f":doc:`{_escape_role(n.name)} <{_namespace_dir(n)}/index>`", n.brief) for n in _walk(roots)]
-    lines.extend(_summary_table(rows))
+    lines.extend(_namespace_table(roots))
+    if other_roots:
+        lines.extend(_title("Other namespaces", "="))
+        lines.extend(_namespace_table(other_roots))
     return "\n".join(lines)
+
+
+def _namespace_table(roots: list[Compound]) -> list[str]:
+    """Summary table of root namespaces and all the namespaces inside
+    them.
+    """
+    rows = [(f":doc:`{_escape_role(n.name)} <{_namespace_dir(n)}/index>`", n.brief) for n in _walk(roots)]
+    return _summary_table(rows)
 
 
 def _render_hierarchy(classes: dict[str, Compound], class_docs: dict[str, str]) -> str:
@@ -137,18 +165,26 @@ def _render_hierarchy(classes: dict[str, Compound], class_docs: dict[str, str]) 
     return "\n".join(lines)
 
 
-def _render_namespace_tree(namespace: Compound) -> Iterator[tuple[Path, str]]:
+def _render_namespace_tree(namespace: Compound, *, orphan: bool = False) -> Iterator[tuple[Path, str]]:
+    """Render the pages of a namespace and everything inside it.
+
+    If ``orphan`` is `True`, the namespace's page isn't in a toctree (its
+    pages are in the namespace page's toctree, as usual).
+    """
     ns_dir = Path(_namespace_dir(namespace))
     class_names = _class_page_names(namespace.classes)
-    yield ns_dir / "index.rst", _render_namespace(namespace, class_names)
+    yield ns_dir / "index.rst", _render_namespace(namespace, class_names, orphan=orphan)
     for cls, page_name in zip(namespace.classes, class_names, strict=True):
         yield ns_dir / f"{page_name}.rst", _render_class(cls)
     for child in namespace.namespaces:
         yield from _render_namespace_tree(child)
 
 
-def _render_namespace(namespace: Compound, class_names: list[str]) -> str:
-    lines = [GENERATED_MARKER, "", f".. _{namespace_label(namespace.name)}:", ""]
+def _render_namespace(namespace: Compound, class_names: list[str], *, orphan: bool = False) -> str:
+    lines = [GENERATED_MARKER, ""]
+    if orphan:
+        lines.extend([":orphan:", ""])
+    lines.extend([f".. _{namespace_label(namespace.name)}:", ""])
     lines.extend(_title(_escape(namespace.name), "#", overline=True))
     if namespace.has_members:
         lines.extend([f".. cppapi-namespace:: {namespace.name}", ""])
