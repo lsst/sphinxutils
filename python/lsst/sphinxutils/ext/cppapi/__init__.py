@@ -79,8 +79,7 @@ def configure_breathe(app: Sphinx, config: Config) -> None:
     """
     config.breathe_projects = {**config.breathe_projects, _BREATHE_PROJECT: str(_xml_dir(app, config))}
     config.breathe_default_project = _BREATHE_PROJECT
-    # Doxygen also documents Python, but all C++ pages are in the C++ domain.
-    config.breathe_domain_by_extension = {"h": "cpp", "cc": "cpp", "py": "cpp"}
+    config.breathe_domain_by_extension = {"h": "cpp", "cc": "cpp"}
     # Doxygen XML isn't a Sphinx source
     config.exclude_patterns = [*config.exclude_patterns, f"{config.cppapi_xml_dir}/**"]
 

@@ -53,7 +53,7 @@ These tags in a package's configuration are merged into the stack-wide build:
 - ``EXAMPLE_PATH``
 - ``FILE_PATTERNS``
 
-``FILE_PATTERNS`` that a package adds, such as ``*.md``, only apply to that package's input directories.
+``FILE_PATTERNS`` that a package adds, such as ``*.hpp``, only apply to that package's input directories, and patterns of Python files are ignored.
 
 Wrappers in ``python/*.cc`` (pybind11 code, which Doxygen can't parse correctly) and Meson build directories (``build-*``, which have copies of headers) are always excluded.
 
@@ -180,13 +180,8 @@ What the reference leaves out
 Doxygen's XML has content that doesn't belong in a C++ API reference, or that it duplicates.
 The extension leaves out:
 
-- Python classes and docstrings, if Doxygen read Python files (``stack-docs build`` doesn't give it any).
-  Python APIs are documented by each module's Python API reference.
 - Explicit template instantiations, which Doxygen documents as functions.
 - Members that Doxygen copies from a class template into its specializations.
 - Members that Doxygen defines more than once, when it reads the same header through two paths.
 - Related functions (``\relates``) in class pages.
   They're documented in their namespace, which is their C++ scope.
-
-When Doxygen reads Python files, it sometimes resolves a C++ base class to a Python class with the same name, such as ``Region`` in ``lsst::sphgeom``.
-These base classes are shown with their C++ name, and Python subclasses aren't shown.

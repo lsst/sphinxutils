@@ -593,10 +593,13 @@ def preprocess_package_doxygen_conf(*, conf: DoxygenConfiguration, package: Pack
         conf.inputs.append(path)
         conf.strip_from_path.append(path)
 
-    # File patterns that a package adds (such as *.md in sphgeom) apply only
-    # to that package, so they're resolved to individual input files rather
-    # than being added to the stack-wide FILE_PATTERNS.
-    extra_patterns = [p for p in conf.file_patterns if p not in _DEFAULT_FILE_PATTERNS]
+    # File patterns that a package adds (such as *.hpp) apply only to that
+    # package, so they're resolved to individual input files rather than
+    # being added to the stack-wide FILE_PATTERNS. Patterns of Python files
+    # are ignored, because Doxygen only documents the C++ APIs.
+    extra_patterns = [
+        p for p in conf.file_patterns if p not in _DEFAULT_FILE_PATTERNS and not p.endswith(".py")
+    ]
     conf.file_patterns = list(_DEFAULT_FILE_PATTERNS)
     excludes = set(conf.excludes)
     for pattern in extra_patterns:

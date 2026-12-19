@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.18.0" xml:lang="en-US">
+  <compounddef id="dir_de7472a2fd846c7cc1bdd38c82739300" kind="dir">
+    <compoundname>lsst</compoundname>
+    <innerdir refid="dir_8563755a86a8d3ff3b002aeb8ba99fec">lsst/demo</innerdir>
+    <briefdescription>
+    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+    <location file="lsst/"/>
+  </compounddef>
+</doxygen>

@@ -143,6 +143,7 @@ def _make_package(tmp_path: Path) -> Package:
     (root / "include" / "notes.md").write_text("# Notes\n")
     (root / "include" / "detail").mkdir()
     (root / "include" / "detail" / "notes.md").write_text("# Detail notes\n")
+    (root / "python" / "module.py").write_text("")
     package = Package(root_dir=root, doc_dir=root / "doc")
     package.module_dirs["lsst.pkg"] = root / "doc" / "lsst.pkg"
     return package
@@ -154,7 +155,7 @@ def test_preprocess_package_doxygen_conf(tmp_path: Path) -> None:
     doc_dir = package.doc_dir
     root = package.root_dir
     conf = DoxygenConfiguration.from_doxygen_conf(
-        conf_text="FILE_PATTERNS += *.md\nEXAMPLE_PATH = examples\nEXCLUDE = include/detail\n",
+        conf_text="FILE_PATTERNS += *.md *.py\nEXAMPLE_PATH = examples\nEXCLUDE = include/detail\n",
         root_dir=root,
     )
     preprocess_package_doxygen_conf(conf=conf, package=package)
@@ -166,7 +167,8 @@ def test_preprocess_package_doxygen_conf(tmp_path: Path) -> None:
     assert conf.strip_from_path == conf.inputs[:3]
     assert conf.excludes == [root / "include" / "detail"]
     assert conf.example_paths == [root / "examples"]
-    # Package file patterns become explicit inputs, outside excluded dirs
+    # Package file patterns become explicit inputs, outside excluded dirs,
+    # except for Python files
     assert conf.file_patterns == ["*.h", "*.cc"]
     assert conf.inputs[3:] == [root / "include" / "notes.md"]
 

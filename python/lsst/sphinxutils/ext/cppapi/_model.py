@@ -145,10 +145,8 @@ def load_cpp_api(
 
     Notes
     -----
-    Doxygen also processes Python code, and documents Python modules and
-    classes as namespaces and classes. Only compounds with
-    ``language="C++"`` are loaded, and members of C++ namespaces that are
-    defined in Python files are ignored.
+    The XML is expected to come from C++ sources only: ``stack-docs build``
+    doesn't run Doxygen on Python files.
     """
     return _CppApiLoader(xml_dir, exclude_patterns).load(root_namespaces)
 
@@ -183,10 +181,7 @@ class _CppApiLoader:
         path = self._xml_dir / f"{refid}.xml"
         if not path.is_file():
             return None
-        compounddef = ElementTree.parse(path).getroot().find("compounddef")
-        if compounddef is None or compounddef.get("language") != "C++":
-            return None
-        return compounddef
+        return ElementTree.parse(path).getroot().find("compounddef")
 
     def _load_namespace(self, refid: str, parent_name: str) -> Compound | None:
         compounddef = self._parse(refid)
@@ -267,8 +262,7 @@ def documented_namespace_members(compounddef: ElementTree.Element) -> list[Eleme
     -----
     Left out are:
 
-    - Members that aren't public, or that are defined in a Python module
-      that Doxygen merged into the namespace.
+    - Members that aren't public.
     - Explicit template instantiations, which Doxygen documents as
       functions but aren't valid declarations.
     - Doxygen's copies of functions that are related to a class (with
@@ -281,23 +275,15 @@ def documented_namespace_members(compounddef: ElementTree.Element) -> list[Eleme
     return [
         m
         for m in memberdefs
-        if _is_cpp_member(m)
+        if m.get("prot", "public") == "public"
         and not _is_explicit_instantiation(m)
         and (m.get("id", "").startswith(prefix) or _signature(m) not in own_signatures)
     ]
 
 
 def _base_ref(ref: ElementTree.Element) -> BaseRef:
-    """Read a base class or subclass of a C++ class.
-
-    Doxygen sometimes resolves the name of a C++ base class to a Python
-    class with the same name, such as ``lsst.sphgeom._continue_class.Region``.
-    Such references get the unqualified name, and no ID.
-    """
-    name = ref.text or ""
-    if "." in name:
-        return BaseRef(name=name.rpartition(".")[2], prot=ref.get("prot", "public"))
-    return BaseRef(name=name, refid=ref.get("refid", ""), prot=ref.get("prot", "public"))
+    """Read a base class or subclass of a C++ class."""
+    return BaseRef(name=ref.text or "", refid=ref.get("refid", ""), prot=ref.get("prot", "public"))
 
 
 def _signature(memberdef: ElementTree.Element) -> tuple[str, str]:
@@ -311,16 +297,6 @@ def _is_explicit_instantiation(memberdef: ElementTree.Element) -> bool:
     """
     definition = memberdef.findtext("definition", default="")
     return definition.startswith("template ") and memberdef.find("templateparamlist") is None
-
-
-def _is_cpp_member(memberdef: ElementTree.Element) -> bool:
-    """Whether a namespace member is public and is defined in C++ code, not
-    in a Python module that Doxygen merged into the namespace.
-    """
-    if memberdef.get("prot", "public") != "public":
-        return False
-    location = memberdef.find("location")
-    return location is None or not location.get("file", "").endswith(".py")
 
 
 def _has_content(element: ElementTree.Element | None) -> bool:
