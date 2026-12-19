@@ -52,8 +52,10 @@ _CONFIG_PATTERN = re.compile(
 """Regular expression for a Doxygen configuration file.
 """
 
-_COMMENT_PATTERN = re.compile(r"^[ \t]*##")
+_COMMENT_PATTERN = re.compile(r"^[ \t]*#")
 """Regular expression for comment lines in a Doxygen configuration file.
+
+Doxygen treats any line starting with ``#`` as a comment.
 """
 
 _DEFAULT_FILE_PATTERNS = ("*.h", "*.cc")
@@ -589,6 +591,11 @@ def preprocess_package_doxygen_conf(*, conf: DoxygenConfiguration, package: Pack
     """
     input_dirs = [package.root_dir / p for p in _PACKAGE_INPUT_DIRNAMES]
     input_dirs = [p for p in input_dirs if p.is_dir()]
+
+    # Doxygen warns about example and image paths that don't exist, such as
+    # an examples directory that a package's doxygen.conf.in still lists.
+    conf.example_paths = [p for p in conf.example_paths if p.exists()]
+    conf.image_paths = [p for p in conf.image_paths if p.exists()]
     for path in input_dirs:
         conf.inputs.append(path)
         conf.strip_from_path.append(path)

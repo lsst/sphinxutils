@@ -7,6 +7,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pytest
+
 from lsst.sphinxutils.build._doxygen import (
     DoxygenConfiguration,
     get_cpp_reference_tagfile_path,
@@ -127,6 +129,24 @@ def test_sphinxref_alias() -> None:
     assert r'"sphinxref{2}=<a href=\"sphinx:\1\">\2</a>"' in text
 
 
+def test_exceptsafe_alias() -> None:
+    r"""Test that the @exceptsafe alias uses ``^^`` for its newline, because
+    a ``\n`` command isn't allowed in the heading of a ``@par``.
+    """
+    text = get_doxygen_default_conf_path().read_text()
+    assert '"exceptsafe=@par Exception Safety^^"' in text
+
+
+def test_comment_lines(caplog: pytest.LogCaptureFixture) -> None:
+    """Test that comment lines of a doxygen.conf.in are skipped silently."""
+    conf = DoxygenConfiguration.from_doxygen_conf(
+        conf_text="# don't whine about undocumented default constructors\nEXCLUDE_SYMBOLS = Foo\n",
+        root_dir=Path("/pkg"),
+    )
+    assert conf.exclude_symbols == ["Foo"]
+    assert caplog.records == []
+
+
 def test_get_cpp_reference_tagfile_path() -> None:
     """Test get_cpp_reference_tagfile_path."""
     p = get_cpp_reference_tagfile_path()
@@ -155,7 +175,7 @@ def test_preprocess_package_doxygen_conf(tmp_path: Path) -> None:
     doc_dir = package.doc_dir
     root = package.root_dir
     conf = DoxygenConfiguration.from_doxygen_conf(
-        conf_text="FILE_PATTERNS += *.md *.py\nEXAMPLE_PATH = examples\nEXCLUDE = include/detail\n",
+        conf_text="FILE_PATTERNS += *.md *.py\nEXAMPLE_PATH = examples src\nEXCLUDE = include/detail\n",
         root_dir=root,
     )
     preprocess_package_doxygen_conf(conf=conf, package=package)
@@ -166,7 +186,8 @@ def test_preprocess_package_doxygen_conf(tmp_path: Path) -> None:
     assert root / "tests" not in conf.inputs
     assert conf.strip_from_path == conf.inputs[:3]
     assert conf.excludes == [root / "include" / "detail"]
-    assert conf.example_paths == [root / "examples"]
+    # The examples directory doesn't exist
+    assert conf.example_paths == [root / "src"]
     # Package file patterns become explicit inputs, outside excluded dirs,
     # except for Python files
     assert conf.file_patterns == ["*.h", "*.cc"]
