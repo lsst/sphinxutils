@@ -189,7 +189,7 @@ def process_task_topic_list(app: Sphinx, doctree: nodes.Node, fromdocname: str) 
 
     env = app.builder.env
 
-    for node in doctree.traverse(task_topic_list):
+    for node in doctree.findall(task_topic_list):
         topics = getattr(env, "lsst_task_topics", None)
         if topics is None:
             message = "Environment does not have 'lsst_task_topics', can't process the listing."

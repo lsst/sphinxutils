@@ -98,6 +98,23 @@ class pending_configfield_xref(Inline, Element):  # noqa: N801
     """
 
 
+def _resolve_generated_xref(
+    app: Sphinx, fromdocname: str, node: Element, target: str, contnode: Element
+) -> Node:
+    """Resolve a task or config cross-reference that a config field formatter
+    generated, rather than an author wrote, and that has no topic page.
+
+    Not every task or config has a topic page, so instead of warning, link to
+    the Python API reference of the class, or else show the plain label.
+    """
+    py_domain = app.env.get_domain("py")
+    ref_node = py_domain.resolve_xref(app.env, fromdocname, app.builder, "class", target, node, contnode)
+    if ref_node is None:
+        getLogger(__name__).debug("No topic or API reference for %s", target, location=node)
+        return contnode
+    return ref_node
+
+
 class TaskReferenceRole(ReferenceRole):
     """Sphinx role for referencing task topics created by the ``lsst-task``
     directive.
@@ -123,7 +140,7 @@ def process_pending_task_xref_nodes(app: Sphinx, doctree: Node, fromdocname: str
     logger = getLogger(__name__)
     env = app.builder.env
 
-    for node in doctree.traverse(pending_task_xref):
+    for node in doctree.findall(pending_task_xref):
         content: list[Node] = []
 
         # The source of the node is the class name the user entered via the
@@ -155,6 +172,9 @@ def process_pending_task_xref_nodes(app: Sphinx, doctree: Node, fromdocname: str
             ref_node += link_label
 
             content.append(ref_node)
+
+        elif node.get("generated"):
+            content.append(_resolve_generated_xref(app, fromdocname, node, role_parts.ref, link_label))
 
         else:
             # Fallback if the task topic isn't known. Just print the label text
@@ -199,7 +219,7 @@ def process_pending_config_xref_nodes(app: Sphinx, doctree: Node, fromdocname: s
     logger = getLogger(__name__)
     env = app.builder.env
 
-    for node in doctree.traverse(pending_config_xref):
+    for node in doctree.findall(pending_config_xref):
         content: list[Node] = []
 
         # The source of the node is the content the authored entered in the
@@ -230,6 +250,9 @@ def process_pending_config_xref_nodes(app: Sphinx, doctree: Node, fromdocname: s
             ref_node += link_label
 
             content.append(ref_node)
+
+        elif node.get("generated"):
+            content.append(_resolve_generated_xref(app, fromdocname, node, role_parts.ref, link_label))
 
         else:
             # Fallback if the config topic isn't known. Just print the
@@ -277,7 +300,7 @@ def process_pending_configfield_xref_nodes(app: Sphinx, doctree: Node, fromdocna
     logger = getLogger(__name__)
     env = app.builder.env
 
-    for node in doctree.traverse(pending_configfield_xref):
+    for node in doctree.findall(pending_configfield_xref):
         content: list[Node] = []
 
         # The source is the text the user entered into the role, which is
